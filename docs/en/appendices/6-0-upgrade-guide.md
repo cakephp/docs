@@ -17,7 +17,23 @@ Now that you can see all the warnings, make sure these are fixed before proceedi
 Some potentially impactful deprecations you should make sure you have addressed
 are:
 
-To be defined
+- `SelectQuery::disableHydration()` has been removed. Use
+  `Table::unhydratedFind()` instead.
+- `Query::newExpr()` has been removed. Use `expr()` instead.
+- `EventAwareApplicationInterface::pluginEvents()` has been removed.
+- The static `Mailer::$name` property has been removed.
+- Passing an array of crumbs to `BreadcrumbsHelper::add()` or `prepend()` is no
+  longer supported. Use `addMany()` or `prependMany()`.
+- `StringTemplate::addClass()` only accepts arrays.
+- `DateTime::toQuarter(true)` has been removed. Use `toQuarterRange()`.
+- `TypeFactory::getMap()` no longer accepts a type. Use `getMapped()`.
+- `Socket::$connected` has been removed. Use `isConnected()`.
+- `Cake\Database\ConstraintsInterface` has been removed.
+- The `Mysql` driver no longer supports MariaDB servers. Use the `Mariadb`
+  driver instead.
+
+See the [6.0 Migration Guide](6-0-migration-guide) for the full list of
+changes.
 
 ## Upgrade to PHP 8.5
 

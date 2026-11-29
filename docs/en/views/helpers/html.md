@@ -833,7 +833,7 @@ Output:
 
 ### Creating Table Cells
 
-`method` Cake\\View\\Helper\\HtmlHelper::**tableCells**(array $data, array $oddTrOptions = null, array $evenTrOptions = null, $useCount = false, $continueOddEven = true): string
+`method` Cake\\View\\Helper\\HtmlHelper::**tableCells**(array|string $data, array $oddTrOptions = [], array $evenTrOptions = [], bool $useCount = false, bool $continueOddEven = true): string
 
 Creates table cells, in rows, assigning `<tr>` attributes differently
 for odd- and even-numbered rows. Wrap a single table cell within an
