@@ -154,7 +154,7 @@ $result = Text::tokenize($data, ' ', "'", "'");
 
 ### Text::parseFileSize()
 
-`method` Cake\\Utility\\Text::**parseFileSize**(string $size, mixed $default = false): mixed
+`method` Cake\\Utility\\Text::**parseFileSize**(string $size, int|string|null $default = null): int|string
 
 This method unformats a number from a human-readable byte size to an integer
 number of bytes:
@@ -162,6 +162,9 @@ number of bytes:
 ```php
 $int = Text::parseFileSize('2GB');
 ```
+
+If the size cannot be parsed, an `InvalidArgumentException` is thrown unless
+a `$default` value is provided, in which case that value is returned.
 
 ## Formatting Strings
 
