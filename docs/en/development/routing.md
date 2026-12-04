@@ -1837,7 +1837,6 @@ Calling the method without an argument will return current default route class.
 > Using fallbacks() will emit warnings in non-debug mode to remind you about
 > not using them.
 
-
 ## Creating Persistent URL Parameters
 
 You can hook into the URL generation process using URL filter functions. Filter

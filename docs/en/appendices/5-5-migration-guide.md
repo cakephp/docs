@@ -16,7 +16,6 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ## Behavior Changes
 
-
 ### Console
 
 - `--quiet` now also skips options defined with `prompt`. Previously these
@@ -90,6 +89,13 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   output level. Unlike `--quiet` it does not hide output. If your application
   already defines a `no-interaction` option, you can remove it, or keep it.
   The option definition in your application replaces the default one.
+
+### Http
+
+- `Cake\Http\Middleware\HostHeaderMiddleware` was added. It validates request
+  hosts against `App.trustedHostPatterns` or falls back to the host in
+  `App.fullBaseUrl` when no patterns are configured. See
+  [Host Header Middleware](../controllers/middleware#host-header-middleware).
 
 ### TestSuite
 

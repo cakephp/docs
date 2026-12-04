@@ -37,6 +37,8 @@ CakePHP provides several middleware to handle common tasks in web applications:
 - `Cake\Error\Middleware\ErrorHandlerMiddleware` traps exceptions from the
   wrapped middleware and renders an error page using the
   [Error & Exception Handling](../development/errors) Exception handler.
+- [Cake\Http\Middleware\HostHeaderMiddleware](#host-header-middleware)
+  validates the request host against the application's trusted hosts.
 - `Cake\Routing\AssetMiddleware` checks whether the request is referring to a
   theme or plugin asset file, such as a CSS, JavaScript or image file stored in
   either a plugin's webroot folder or the corresponding one for a Theme.
@@ -236,6 +238,68 @@ class Application
     }
 }
 ```
+
+## Host Header Middleware
+
+::: info Added in version 5.5.0
+:::
+
+`HostHeaderMiddleware` protects against Host header injection by validating the
+host in the request URI.
+
+In `src/Application.php`, import `Cake\Http\Middleware\HostHeaderMiddleware`
+and add it to the middleware queue immediately after `ErrorHandlerMiddleware`,
+before middleware that serves assets, routes requests, or redirects. If your
+application already uses `App\Middleware\HostHeaderMiddleware` from the app
+skeleton, switch its import to the core class and use the existing queue entry.
+
+```php
+$middlewareQueue->add(new HostHeaderMiddleware());
+```
+
+For a single hostname, explicitly set `App.fullBaseUrl` to an absolute HTTP
+or HTTPS URL such as `https://example.com`. When `App.trustedHostPatterns` is
+omitted or empty, the middleware trusts only the hostname in `App.fullBaseUrl`.
+
+For multiple hosts, add `trustedHostPatterns` under `App` in `config/app.php`.
+
+```php
+'App' => [
+    'trustedHostPatterns' => [
+        '^example\.com$',
+        '^[a-z0-9-]+\.preview\.example\.com$',
+    ],
+],
+```
+
+Patterns are case-insensitive regular expressions without delimiters. Use `^`
+and `$` to match the entire host. Matching uses the host alone, regardless of
+scheme or port. The example allows `example.com` and single-level subdomains
+such as `feature-123.preview.example.com`.
+
+A nonempty list defines the entire allowlist. Include your canonical hostname
+in the list if you want to accept requests to it. `App.fullBaseUrl` is optional
+for host validation when the list is nonempty. Absolute URL generation is
+configured separately through `App.fullBaseUrl`.
+
+The named constructor arguments `trustedHostPatterns` and `fullBaseUrl`
+override their respective application settings. An explicit empty array
+selects the base URL fallback even if `App.trustedHostPatterns` is configured.
+
+```php
+$middlewareQueue->add(new HostHeaderMiddleware(
+    trustedHostPatterns: ['^example\.com$', '^api\.example\.com$'],
+));
+```
+
+Validation runs in both debug and production modes. To allow any nonempty host
+in local development, set `App.trustedHostPatterns` to `['*']` in
+`config/app_local.php`.
+
+An empty or untrusted request host results in HTTP 400. Invalid host
+configuration, including a missing fallback URL or a regular expression that
+fails to compile or run, results in HTTP 500. Malformed patterns also emit a
+PHP warning.
 
 ## Routing Middleware
 
