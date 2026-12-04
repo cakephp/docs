@@ -133,6 +133,11 @@ App.fullBaseUrl
   as there is no webserver involved. You do need to specify it yourself if
   you do need to generate URLs from a shell (for example, when sending emails).
 
+App.trustedHostPatterns
+: An array of host patterns used by `HostHeaderMiddleware`.
+  When omitted or empty, the middleware uses the host in `App.fullBaseUrl`. See
+  [Host Header Middleware](../controllers/middleware#host-header-middleware).
+
 App.imageBaseUrl
 : Web path to the public images directory under webroot. If you are using
   a `CDN` you should set this value to the CDN's location.

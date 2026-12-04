@@ -14,3 +14,4 @@ additional security features:
 - [Content Security Policy](security/content-security-policy)
 - [Security Headers](security/security-headers)
 - [HTTPS Enforcer](security/https-enforcer)
+- [Host Header Middleware](controllers/middleware#host-header-middleware)
