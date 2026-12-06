@@ -128,6 +128,13 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   implement `CursorPaginatedInterface`, exposing `nextCursor()` and
   `prevCursor()`. `PaginatorHelper::next()` and `prev()` generate cursor links
   automatically. See [Cursor Pagination](../controllers/pagination#cursor-pagination).
+- Pagination accepts comma-separated sort keys, such as
+  `?sort=-created,title`. The `-field` prefix also works for single-key sorts.
+  The new `maxSortKeys` option defaults to three valid, unique keys. Results
+  expose `sorts` for applied directions and `sortQuery` for the normalized
+  multi-key request. Pagination links preserve the sort list, while
+  `PaginatorHelper::sort()` replaces it with a single key. See
+  [Sorting by Multiple Keys](../controllers/pagination#sorting-by-multiple-keys).
 
 ### TestSuite
 
