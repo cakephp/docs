@@ -16,7 +16,6 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ## Behavior Changes
 
-
 ### Console
 
 - `--quiet` now also skips options defined with `prompt`. Previously these
@@ -90,6 +89,20 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   output level. Unlike `--quiet` it does not hide output. If your application
   already defines a `no-interaction` option, you can remove it, or keep it.
   The option definition in your application replaces the default one.
+
+### Pagination
+
+- `NumericPaginator` and `SimplePaginator` support an opt-in `stableSort`
+  option that appends tiebreaker fields to the order. It accepts field names,
+  fields with sort directions, or `true` to use the primary key. It defaults
+  to `false`. See [Stable Sorting](../controllers/pagination#stable-sorting)
+  for index and grouped query considerations.
+- `Cake\Datasource\Paging\CursorPaginator` was added for pagination using
+  cursor tokens instead of offsets. It requires a unique order with non-null
+  sort fields and does not provide page numbers or total counts. Results
+  implement `CursorPaginatedInterface`, exposing `nextCursor()` and
+  `prevCursor()`. `PaginatorHelper::next()` and `prev()` generate cursor links
+  automatically. See [Cursor Pagination](../controllers/pagination#cursor-pagination).
 
 ### TestSuite
 
