@@ -16,7 +16,6 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ## Behavior Changes
 
-
 ### Console
 
 - `--quiet` now also skips options defined with `prompt`. Previously these
@@ -90,6 +89,16 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   output level. Unlike `--quiet` it does not hide output. If your application
   already defines a `no-interaction` option, you can remove it, or keep it.
   The option definition in your application replaces the default one.
+
+### Pagination
+
+- Pagination accepts comma-separated sort keys, such as
+  `?sort=-created,title`. The `-field` prefix also works for single-key sorts.
+  The new `maxSortKeys` option defaults to three valid, unique keys. Results
+  expose `sorts` for applied directions and `sortQuery` for the normalized
+  multi-key request. Pagination links preserve the sort list, while
+  `PaginatorHelper::sort()` replaces it with a single key. See
+  [Sorting by Multiple Keys](../controllers/pagination#sorting-by-multiple-keys).
 
 ### TestSuite
 
