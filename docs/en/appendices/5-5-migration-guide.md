@@ -115,6 +115,20 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   query results into DTOs and are typed as the DTO class. See
   [Projecting Results Into DTOs](../orm/query-builder#dto-projection).
 
+### Pagination
+
+- `NumericPaginator` and `SimplePaginator` support an opt-in `stableSort`
+  option that appends tiebreaker fields to the order. It accepts field names,
+  fields with sort directions, or `true` to use the primary key. It defaults
+  to `false`. See [Stable Sorting](../controllers/pagination#stable-sorting)
+  for index and grouped query considerations.
+- `Cake\Datasource\Paging\CursorPaginator` was added for pagination using
+  cursor tokens instead of offsets. It requires a unique order with non-null
+  sort fields and does not provide page numbers or total counts. Results
+  implement `CursorPaginatedInterface`, exposing `nextCursor()` and
+  `prevCursor()`. `PaginatorHelper::next()` and `prev()` generate cursor links
+  automatically. See [Cursor Pagination](../controllers/pagination#cursor-pagination).
+
 ### TestSuite
 
 - `Cake\TestSuite\Fixture\DeleteStrategy` was added. This fixture strategy
