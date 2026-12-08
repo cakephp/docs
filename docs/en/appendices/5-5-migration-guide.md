@@ -91,6 +91,12 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   already defines a `no-interaction` option, you can remove it, or keep it.
   The option definition in your application replaces the default one.
 
+### ORM
+
+- `Table::list()` was added. It runs the `list` finder and returns the
+  executed key/value result set. See
+  [Getting The List Directly](../orm/retrieving-data-and-resultsets#getting-the-list-directly).
+
 ### TestSuite
 
 - `Cake\TestSuite\Fixture\DeleteStrategy` was added. This fixture strategy
