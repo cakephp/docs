@@ -59,6 +59,14 @@ export default {
   markdown: {
     config(md) {
       md.use(substitutionsReplacer, { substitutions });
+
+      // Prevent Vue from interpolating `{{var}}` inside inline code.
+      // VitePress only adds v-pre to fenced code blocks.
+      const defaultCodeInline = md.renderer.rules.code_inline;
+      md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
+        tokens[idx].attrSet('v-pre', '');
+        return defaultCodeInline(tokens, idx, options, env, self);
+      };
     }
   },
   base: "/5.x/",
