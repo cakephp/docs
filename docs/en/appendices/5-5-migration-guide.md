@@ -16,7 +16,6 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ## Behavior Changes
 
-
 ### Console
 
 - `--quiet` now also skips options defined with `prompt`. Previously these
@@ -96,6 +95,13 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 - `Table::list()` was added. It runs the `list` finder and returns the
   executed key/value result set. See
   [Getting The List Directly](../orm/retrieving-data-and-resultsets#getting-the-list-directly).
+
+### Http
+
+- `Cake\Http\Middleware\HostHeaderMiddleware` was added. It validates request
+  hosts against `App.trustedHostPatterns` or falls back to the host in
+  `App.fullBaseUrl` when no patterns are configured. See
+  [Host Header Middleware](../controllers/middleware#host-header-middleware).
 
 ### TestSuite
 
