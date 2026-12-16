@@ -201,13 +201,11 @@ public function login()
     $result = $this->Authentication->getResult();
     // POST, GET を問わず、ユーザーがログインしている場合はリダイレクトします
     if ($result && $result->isValid()) {
-        // redirect to /articles after login success
-        $redirect = $this->request->getQuery('redirect', [
+        $target = $this->Authentication->getLoginRedirect() ?? [
             'controller' => 'Articles',
             'action' => 'index',
-        ]);
-
-        return $this->redirect($redirect);
+        ];
+        return $this->redirect($target);
     }
     // ユーザーが submit 後、認証失敗した場合は、エラーを表示します
     if ($this->request->is('post') && !$result->isValid()) {
