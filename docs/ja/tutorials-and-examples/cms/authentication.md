@@ -166,11 +166,11 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
 public function initialize(): void
 {
     parent::initialize();
-    $this->loadComponent('RequestHandler');
     $this->loadComponent('Flash');
 
     // 認証結果を確認し、サイトのロックを行うために次の行を追加します
     $this->loadComponent('Authentication.Authentication');
+}
 ```
 
 リクエスト毎に `AuthenticationMiddleware` はリクエストされたセッションを検査し、認証されたユーザーを探します。
