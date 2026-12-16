@@ -254,9 +254,11 @@ public function beforeFilter(\Cake\Event\EventInterface $event)
 
 > [!NOTE]
 > ハッシュ化されたパスワードを持つユーザーがまだいない場合、
-> AppController の `loadComponent('Authentication.Authentication')` 行をコメントアウトし、
+> AppController の `loadComponent('Authentication.Authentication')` 行と、
+> AppController および UsersController の `beforeFilter()` 内の
+> `addUnauthenticatedActions()` 行をコメントアウトし、
 > `/users/add` に移動して、email と password を入力する新規ユーザーを作成します。
-> 一時的にコメントした行のコメントを外してください！
+> コメントアウトした行を元に戻してください！
 
 ログインする前に `/articles/add` にアクセスして試してください!
 このアクションは許可されていないため、ログインページにリダイレクトされます。
