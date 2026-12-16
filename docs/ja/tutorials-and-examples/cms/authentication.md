@@ -1,7 +1,7 @@
 # CMS チュートリアル - 認証
 
 CMS にはユーザーがいますので、
-[cakephp/authentication](https://book.cakephp.org/authentication/2) プラグインを使用してログインできるようにします。
+[cakephp/authentication](https://book.cakephp.org/authentication/) プラグインを使用してログインできるようにします。
 まず、パスワードがデータベースに安全に保存されるようにします。
 次に、ログインとログアウト機能を提供し、新規ユーザーを登録できるようにします。
 
@@ -10,7 +10,7 @@ CMS にはユーザーがいますので、
 composer を使用して認証プラグインをインストール
 
 ```bash
-composer require "cakephp/authentication:^2.0"
+composer require "cakephp/authentication:^4.0"
 ```
 
 ### パスワードハッシュ化の追加
@@ -146,11 +146,10 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
         ],
         'loginUrl' => Router::url('/users/login'),
         'identifier' => [
-            'Authentication.Password' => [
-                'fields' => [
-                    'username' => 'email',
-                    'password' => 'password',
-                ],
+            'className' => 'Authentication.Password',
+            'fields' => [
+                'username' => 'email',
+                'password' => 'password',
             ],
         ],
     ]);
