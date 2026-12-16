@@ -694,6 +694,21 @@ in `px` are treated as pixels. A checked dimension in another unit, such as
 Each axis is checked independently: a width-only rule does not reject an image
 solely because its height uses a non-pixel unit.
 
+### File Extensions
+
+`Validation::extension()` accepts `gif`, `jpeg`, `png`, `jpg`, `jxl`, `webp`,
+`avif` and `avifs` by default. Supply an explicit list to restrict extensions
+for a particular upload:
+
+```php
+$validator->add('photo', 'extension', [
+    'rule' => ['extension', ['jpg', 'jpeg', 'png']],
+]);
+```
+
+The rule checks the filename extension, not the file's contents. Use a MIME
+type rule as well when you need to check the uploaded content.
+
 ### IP and Range Validation
 
 You can validate that a value is a valid IP address or an IP range (subnet)

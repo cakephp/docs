@@ -197,7 +197,7 @@ as follows:
 - `driver`: The class name of the driver used to implement all specificities for
   a database engine. This can either be a short classname using `plugin syntax`,
   a fully namespaced name, or a constructed driver instance.
-  Examples of short classnames are Mysql, Sqlite, Postgres, and Sqlserver.
+  Examples of short classnames are Mysql, Mariadb, Sqlite, Postgres, and Sqlserver.
 
 - `persistent`: Whether or not to use a persistent connection to the database. This option
   is not supported by SqlServer. An exception is thrown if you attempt to set
@@ -229,11 +229,12 @@ as follows:
 - `unix_socket`: Used by drivers that support it to connect via Unix socket files. If you are
   using PostgreSQL and want to use Unix sockets, leave the host key blank.
 
-- `ssl_key`: The file path to the SSL key file. (Only supported by MySQL).
+- `ssl_key`: The file path to the SSL key file. (Supported by MySQL & MariaDb).
 
-- `ssl_cert`: The file path to the SSL certificate file. (Only supported by MySQL).
+- `ssl_cert`: The file path to the SSL certificate file. (Supported by MySQL and
+  MariaDb).
 
-- `ssl_ca`: The file path to the SSL certificate authority. (Only supported by MySQL).
+- `ssl_ca`: The file path to the SSL certificate authority. (Supported by MySQL and MariaDb).
 
 - `init`: A list of queries that should be sent to the database server as
   when the connection is created.
@@ -387,7 +388,7 @@ binaryuuid
   string UUID format (with dashes) and binary format.
 
 nativeuuid
-: Maps to the UUID type in MySQL with MariaDb. In all other databases,
+: Maps to the UUID type in MariaDB. In all other databases,
   `nativeuuid` is an alias for `uuid`.
 
 integer
@@ -398,7 +399,7 @@ smallinteger
 : Maps to the `SMALLINT` type provided by the database.
 
 tinyinteger
-: Maps to the `TINYINT` or `SMALLINT` type provided by the database. In MySQL
+: Maps to the `TINYINT` or `SMALLINT` type provided by the database. In MySQL and MariaDb
   `TINYINT(1)` is treated as a boolean.
 
 biginteger
@@ -421,7 +422,7 @@ decimal
   schema.
 
 boolean
-: Maps to `BOOLEAN` except in MySQL, where `TINYINT(1)` is used to represent
+: Maps to `BOOLEAN` except in MySQL and MariaDb, where `TINYINT(1)` is used to represent
   booleans. `BIT(1)` is not yet supported at this moment.
 
 binary
@@ -430,7 +431,9 @@ binary
 date
 : Maps to a native `DATE` column type. The return value of this column
   type is `Cake\I18n\Date` which emulates the date related
-  methods of PHP's `DateTime` class.
+  methods of PHP's `DateTime` class.  Supports `CURRENT_DATE` as a default
+  value that is translated to the driver's dialect. `CURRENT_DATE` will also be
+  used in reflected schema metadata.
 
 datetime
 : See [Datetime Type](#datetime-type).
@@ -445,10 +448,12 @@ timestampfractional
 : Maps to the `TIMESTAMP(N)` type.
 
 time
-: Maps to a `TIME` type in all databases.
+: Maps to a `TIME` type in all databases. Supports `CURRENT_TIME` as a default
+  value that is translated to the driver's dialect. `CURRENT_TIME` will also be
+  used in reflected schema metadata.
 
 year
-: Maps to the `YEAR` type. Only supported in MySQL.
+: Maps to the `YEAR` type. Supported in MySQL and MariaDb.
 
 json
 : Maps to a `JSON` type if it's available, otherwise it maps to `TEXT`.
@@ -517,7 +522,7 @@ vice versa.
 `class` Cake\\Database\\**DateTimeFractionalType**
 
 Can be used to map datetime columns that contain microseconds such as
-`DATETIME(6)` in MySQL. To use this type you need to add it as a mapped type:
+`DATETIME(6)` in MySQL and MariaDb. To use this type you need to add it as a mapped type:
 
 ```php
 // in config/bootstrap.php
@@ -541,6 +546,10 @@ use Cake\Database\Type\DateTimeTimezoneType;
 // Overwrite the default datetime type with a more precise one.
 TypeFactory::map('datetime', DateTimeTimezoneType::class);
 ```
+
+Datetime types support a schema default of `CURRENT_TIMESTAMP` to represent the
+current timestamp. This value can be used in migrations, and will be present in
+reflected schema metadata.
 
 ### Enum Type
 
@@ -1179,6 +1188,32 @@ saves.
 
 ::: info Added in version 5.4.0
 `Connection::afterCommit()` was added.
+:::
+
+### Connection.afterCommit Event {#connection-aftercommit-event}
+
+The connection also dispatches a `Connection.afterCommit` event once the
+outermost transaction has committed. Use it for listeners that should react to
+every committed transaction, instead of registering a callback per transaction:
+
+```php
+use Cake\Event\EventInterface;
+
+$connection->getEventManager()->on(
+    'Connection.afterCommit',
+    function (EventInterface $event): void {
+        // Runs once per outermost commit.
+        $connection = $event->getSubject();
+    },
+);
+```
+
+The event is fired after all callbacks registered with `afterCommit()` have
+run, and its subject is the connection. It is not fired for nested commits or
+when the transaction is rolled back.
+
+::: info Added in version 5.4.0
+The `Connection.afterCommit` event was added.
 :::
 
 ## Interacting with Statements

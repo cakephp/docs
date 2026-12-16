@@ -401,6 +401,79 @@ Add the time unit to the date expression.
 `dayOfWeek()`
 Returns a FunctionExpression representing a call to SQL WEEKDAY function.
 
+#### JSON Path Expressions
+
+::: info Added in version 5.5.0
+`JsonPathExpression` was added.
+:::
+
+`JsonPathExpression` describes a path into a JSON document. `$` refers to the
+root, `.price` selects a property, and `[0]` selects the first array element:
+
+```php
+use Cake\Database\Expression\JsonPathExpression;
+
+$pricePath = new JsonPathExpression('$.price');
+$firstPricePath = new JsonPathExpression('$.prices[0]');
+```
+
+The expression can also define SQL/JSON clauses. `returning()` sets the SQL
+return type, `passing()` supplies named path variables, and `onEmpty()` and
+`onError()` choose how missing values and errors are handled. Support depends
+on the database function using the path:
+
+| Database | Optional clauses supported by `JSON_VALUE()` |
+|---|---|
+| [PostgreSQL 17+](https://www.postgresql.org/docs/17/functions-json.html#SQLJSON-QUERY-FUNCTIONS) | `PASSING`, `RETURNING`, `ON EMPTY`, `ON ERROR` |
+| [MySQL 8.0.21+](https://dev.mysql.com/doc/refman/8.0/en/json-search-functions.html#function_json-value) | `RETURNING`, `ON EMPTY`, `ON ERROR` |
+| [SQL Server 2025+](https://learn.microsoft.com/en-us/sql/t-sql/functions/json-value-transact-sql) | `RETURNING`, when the input uses the native `json` type |
+| MariaDB, SQL Server 2022 and earlier, SQLite | None of these optional clauses |
+
+For example, PostgreSQL 17+ supports a variable selecting an array element,
+with a numeric return type and fallback behavior:
+
+```php
+$path = (new JsonPathExpression('$.prices[$idx]'))
+    ->passing(['idx' => 0])
+    ->returning('numeric')
+    ->onEmpty(JsonPathExpression::BEHAVIOR_DEFAULT, 0)
+    ->onError(JsonPathExpression::BEHAVIOR_NULL);
+```
+
+`passing()` accepts a map of variable names to values and an optional map of
+binding types. JSON paths and passing values are bound as parameters; SQL
+returning types and variable names are not sanitized, so define those in
+application code rather than taking them from request data.
+
+Clause support varies by database and version. PostgreSQL 17+ uses native
+`JSON_VALUE()`. Earlier PostgreSQL versions retain the `JSONB_PATH_QUERY()`
+translation, which is not equivalent to native scalar `JSON_VALUE()` and does
+not support these optional clauses. SQLite translates it to `JSON_EXTRACT()`.
+
+#### JSON Functions
+
+`jsonValue()`
+Extract a scalar value from a JSON column. Accepts a JSON path string or a
+`JsonPathExpression`. For example, using the PostgreSQL path configured above:
+
+```php
+$query = $articles->find();
+$query->select([
+    'category' => $query->func()->jsonValue('Articles.metadata', '$.category'),
+    'price' => $query->func()->jsonValue('Articles.metadata', $path),
+]);
+```
+
+`jsonExists()`
+Check if a JSON path expression exists in a column/json value.
+
+```php
+$query = $articles->find();
+$query->select([
+    'has_category' => $query->func()->jsonExists('Articles.metadata', '$.category'),
+]);
+```
+
 #### Window-Only Functions
 
 These window-only functions contain a window expression by default:
@@ -1699,6 +1772,10 @@ $query = $cities->find()
 # WHERE name COLLATE LIKE Latin1_general_CI_AI "%São José%"
 ```
 
+Collation names must be simple ASCII names; whitespace and hyphens are
+rejected with `InvalidArgumentException`. Choose collations from a fixed list
+in application code instead of accepting arbitrary user input.
+
 ### Automatically Creating IN Clauses
 
 When building queries using the ORM, you will generally not have to indicate the
@@ -2566,6 +2643,26 @@ by `AggregateExpresion`, but make sure you follow your database documentation on
 - `range($start, $end)` Define a range of row values that precede and/or follow
   the current row that should be included in the aggregate function. This
   evaluates values based on the `orderBy()` field.
+
+String arguments for window partitioning, ordering and frame boundaries must
+be simple names or values. SQL fragments containing spaces or operators are
+rejected with `InvalidArgumentException`. Use an expression object for a
+trusted SQL fragment, for example an interval boundary:
+
+```php
+use Cake\Database\Expression\QueryExpression;
+use Cake\Database\Expression\WindowExpression;
+
+$window = (new WindowExpression())->range(
+    new QueryExpression("'1 day'"),
+    new QueryExpression("'10 days'"),
+);
+```
+
+Expression objects contain raw SQL. Construct these fragments from trusted
+application code, never directly from request data. The same restriction on
+simple names applies to function names passed to `FunctionExpression` and
+`AggregateExpression`.
 
 If you need to re-use the same window expression multiple times you can create
 named windows using the `window()` method:

@@ -64,6 +64,8 @@ Have PHP |minphpversion|+ and Composer installed? Create an application and star
 
 [Installation guide →](installation)
 
+[Docker setup →](installation#method-3-docker)
+
 </div>
 <div class="home-quickstart-commands">
 

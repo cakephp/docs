@@ -130,11 +130,9 @@ some routes we'll use the `scope()` method:
 ```php
 // In config/routes.php
 use Cake\Routing\RouteBuilder;
-use Cake\Routing\Route\DashedRoute;
 
 $routes->scope('/', callback: function (RouteBuilder $routes) {
-    // Connect the generic fallback routes.
-    $routes->fallbacks(routeClass: DashedRoute::class);
+    $routes->connect('/users', defaults: 'Users::index');
 });
 ```
 
@@ -679,13 +677,9 @@ special URL such as `/admin/users/edit/5`. In CakePHP, prefix routing
 can be enabled by using the `prefix` scope method:
 
 ```php
-use Cake\Routing\Route\DashedRoute;
-
 $routes->prefix('Admin', callback: function (RouteBuilder $routes) {
-    // All routes here will be prefixed with `/admin`, and
-    // have the `'prefix' => 'Admin'` route element added that
-    // will be required when generating URLs for these routes
-    $routes->fallbacks(DashedRoute::class);
+    // Routes here start with `/admin` and have the `Admin` prefix.
+    $routes->connect('/users', defaults: 'Users::index');
 });
 ```
 
@@ -891,9 +885,12 @@ with the following router connection:
 ```php
 use Cake\Routing\Route\DashedRoute;
 
-$routes->plugin('ToDo', options: ['path' => 'to-do'], callback: function (RouteBuilder $routes) {
-    $routes->fallbacks(DashedRoute::class);
-});
+$routes->plugin('ToDo', callback: function (RouteBuilder $routes) {
+    $routes->connect('/todo-items/{action}',
+        defaults: ['controller' => 'TodoItems'],
+        options: ['routeClass' => DashedRoute::class, 'action' => 'show-items'],
+    );
+}, params: ['path' => '/to-do']);
 ```
 
 ### Matching Specific HTTP Methods
@@ -1808,26 +1805,8 @@ Calling the method without an argument will return current default route class.
 
 `method` Cake\\Routing\\RouteBuilder::**fallbacks**(?string $routeClass = null): static
 
-The fallbacks method is a simple shortcut for defining default routes. The
-method uses the passed routing class for the defined rules or if no class is
-provided the class returned by `RouteBuilder::setRouteClass()` is used.
-
-Calling fallbacks like so:
-
-```php
-use Cake\Routing\Route\DashedRoute;
-
-$routes->fallbacks(DashedRoute::class);
-```
-
-Is equivalent to the following explicit calls:
-
-```php
-use Cake\Routing\Route\DashedRoute;
-
-$routes->connect('/{controller}', defaults: ['action' => 'index'], options: ['routeClass' => DashedRoute::class]);
-$routes->connect('/{controller}/{action}/*', options: ['routeClass' => DashedRoute::class]);
-```
+Use individual route definitions for production routes. `fallbacks()`
+is intended for prototyping and local development.
 
 > [!NOTE]
 > Using the default route class (`Route`) with fallbacks, or any route
@@ -1841,6 +1820,8 @@ $routes->connect('/{controller}/{action}/*', options: ['routeClass' => DashedRou
 >
 > As your application grows, it is recommended to move away from fallback URLs
 > and explicitly define the routes in your application.
+>
+> `fallbacks()` emits a warning when debug mode is disabled.
 
 ## Creating Persistent URL Parameters
 

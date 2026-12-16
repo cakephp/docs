@@ -459,7 +459,7 @@ To make testing console applications easier, CakePHP comes with a
 and assert against their results.
 
 To get started testing your console application, create a test case that uses the
-`Cake\TestSuite\ConsoleIntegrationTestTrait` trait. This trait contains a method
+`Cake\Console\TestSuite\ConsoleIntegrationTestTrait` trait. This trait contains a method
 `exec()` that is used to execute your command. You can pass the same string
 you would use in the CLI to this method.
 
@@ -487,13 +487,13 @@ class UpdateTableCommand extends Command
 
 To write an integration test for this command, we would create a test case in
 **tests/TestCase/Command/UpdateTableTest.php** that uses the
-`Cake\TestSuite\ConsoleIntegrationTestTrait` trait. This command doesn't do much at the
+`Cake\Console\TestSuite\ConsoleIntegrationTestTrait` trait. This command doesn't do much at the
 moment, but let's just test that our command's description is displayed in `stdout`:
 
 ```php
 namespace App\Test\TestCase\Command;
 
-use Cake\TestSuite\ConsoleIntegrationTestTrait;
+use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
 class UpdateTableCommandTest extends TestCase
@@ -557,7 +557,7 @@ namespace Cake\Test\TestCase\Command;
 
 use Cake\Command\Command;
 use Cake\I18n\DateTime;
-use Cake\TestSuite\ConsoleIntegrationTestTrait;
+use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
 class UpdateTableCommandTest extends TestCase
@@ -605,7 +605,7 @@ can include options and arguments in your command string.
 ### Testing Interactive Commands
 
 Consoles are often interactive. Testing interactive commands with the
-`Cake\TestSuite\ConsoleIntegrationTestTrait` trait only requires passing the
+`Cake\Console\TestSuite\ConsoleIntegrationTestTrait` trait only requires passing the
 inputs you expect as the second parameter of `exec()`. They should be
 included as an array in the order that you expect them.
 
@@ -695,7 +695,7 @@ our error message was written to `stderr`.
 
 ### Assertion methods
 
-The `Cake\TestSuite\ConsoleIntegrationTestTrait` trait provides a number of
+The `Cake\Console\TestSuite\ConsoleIntegrationTestTrait` trait provides a number of
 assertion methods that make help assert against console output:
 
 ```php
