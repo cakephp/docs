@@ -123,8 +123,9 @@ public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue
     $middlewareQueue
         // ... 前に追加された他のミドルウェア
         ->add(new RoutingMiddleware($this))
-        // RoutingMiddleware の後に認証を追加
-        ->add(new AuthenticationMiddleware($this));
+        ->add(new BodyParserMiddleware())
+        // RoutingMiddleware と BodyParserMiddleware の後に認証を追加
+        ->add(new AuthenticationMiddleware($this)); // [!code ++]
 
     return $middlewareQueue;
 }
