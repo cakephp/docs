@@ -54,8 +54,8 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ### Routing
 
-- ``RouteBuilder::fallbacks()`` now emits a warning when used in development
-  mode. Routing fallbacks are not intended for production as they can allow
+- ``RouteBuilder::fallbacks()`` now emits a warning when used with debug
+  mode disabled. Routing fallbacks are not intended for production as they can allow
   scoped middleware to be bypassed. Instead of using fallbacks, you should
   declare all your routes explicitly.
 

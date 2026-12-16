@@ -38,7 +38,7 @@ configuration into multiple files. After creating each of the files in your
 use Cake\Core\Configure;
 use Cake\Core\Configure\Engine\PhpConfig;
 
-Configure::setConfig('default', new PhpConfig());
+Configure::config('default', new PhpConfig());
 Configure::load('app', 'default', false);
 Configure::load('other_config', 'default');
 ```

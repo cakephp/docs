@@ -47,6 +47,7 @@ const plugins = {
 
 const substitutions = {
   '|phpversion|': { value: '8.5', format: 'bold' },
+  '|phpdockerversion|': '8.5',
   '|minphpversion|': { value: '8.2', format: 'italic' },
   '|cakeversion|': '5.4',
   '|cakefullversion|': 'CakePHP 5',
@@ -58,6 +59,14 @@ export default {
   markdown: {
     config(md) {
       md.use(substitutionsReplacer, { substitutions });
+
+      // Prevent Vue from interpolating `{{var}}` inside inline code.
+      // VitePress only adds v-pre to fenced code blocks.
+      const defaultCodeInline = md.renderer.rules.code_inline;
+      md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
+        tokens[idx].attrSet('v-pre', '');
+        return defaultCodeInline(tokens, idx, options, env, self);
+      };
     }
   },
   base: "/5.next/",
