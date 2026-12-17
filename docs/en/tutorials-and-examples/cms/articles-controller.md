@@ -206,7 +206,7 @@ class ArticlesController extends AppController
         $this->set(compact('article'));
     }
 
-    public function add(): void
+    public function add()
     {
         $article = $this->Articles->newEmptyEntity();
         if ($this->request->is('post')) {
@@ -352,7 +352,7 @@ now. Add the following action to your `ArticlesController`:
 ```php {3}
 // in src/Controller/ArticlesController.php
 
-public function edit(?string $slug): void
+public function edit(?string $slug)
 {
     $article = $this->Articles
         ->findBySlug($slug)
@@ -487,7 +487,7 @@ Next, let's make a way for users to delete articles. Start with a
 ```php {3}
 // src/Controller/ArticlesController.php
 
-public function delete(?string $slug): void
+public function delete(?string $slug)
 {
     $this->request->allowMethod(['post', 'delete']);
 

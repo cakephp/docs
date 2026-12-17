@@ -436,7 +436,7 @@ use Cake\Controller\Attribute\RequestToDto;
 
 class UsersController extends AppController
 {
-    public function create(#[RequestToDto] UserCreateDto $dto): void
+    public function create(#[RequestToDto] UserCreateDto $dto)
     {
         // $dto is automatically populated from request data
         $user = $this->Users->newEntity([
