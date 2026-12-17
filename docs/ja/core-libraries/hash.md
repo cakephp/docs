@@ -10,6 +10,8 @@ static で用意しており、まさにこれをするのに使えます。
 CakePHP の Hash クラスは Inflector クラスと同様で、どのモデルや
 コントローラーからでも呼ぶことができます。 例: `Hash::combine()` 。
 
+<a id="hash-path-syntax"></a>
+
 ## Hash パス構文
 
 下記のパス構文は `Hash` が持つすべてのメソッドで使われるものです。
