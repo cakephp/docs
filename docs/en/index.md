@@ -363,7 +363,7 @@ class ArticlesController extends AppController
         $this->set(compact('article'));
     }
 
-    public function add(): void
+    public function add()
     {
         $article = $this->Articles->newEmptyEntity();
 
