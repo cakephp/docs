@@ -522,14 +522,14 @@ Expands an array that was previously flattened with
 
 ```php
 $data = [
-    '0.Post.id' => 1,
-    '0.Post.title' => First Post,
-    '0.Author.id' => 1,
-    '0.Author.user' => Kyle,
-    '1.Post.id' => 2,
-    '1.Post.title' => Second Post,
-    '1.Author.id' => 3,
-    '1.Author.user' => Crystal,
+    '0.Post.id' => '1',
+    '0.Post.title' => 'First Post',
+    '0.Author.id' => '1',
+    '0.Author.user' => 'Kyle',
+    '1.Post.id' => '2',
+    '1.Post.title' => 'Second Post',
+    '1.Author.id' => '3',
+    '1.Author.user' => 'Crystal',
 ];
 $res = Hash::expand($data);
 /* $res now looks like:

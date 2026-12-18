@@ -16,8 +16,8 @@ class UsersController extends AppController
     public function initialize(): void
     {
         parent::initialize();
-        $this->loadComponent('Auth')
-    };
+        $this->loadComponent('Flash');
+    }
 
     public function afterLogin()
     {
@@ -195,9 +195,9 @@ $result = Text::wrapBlock($text, [
 
 // 戻り値
 This is the song that
- → never ends. This
- → is the song that
- → never ends.
+ → never ends. This is
+ → the song that never
+ → ends.
 ```
 
 <!-- start-text -->
