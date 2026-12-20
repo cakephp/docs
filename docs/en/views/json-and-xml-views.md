@@ -194,7 +194,7 @@ For example, to serialize validation error output of CakePHP entities in a consi
 
 ```php
 // In your controller's action when saving failed
-$this->set('errors', $articles->errors());
+$this->set('errors', $article->getErrors());
 $this->viewBuilder()
     ->setOption('serialize', ['errors'])
     ->setOption('jsonOptions', JSON_FORCE_OBJECT);

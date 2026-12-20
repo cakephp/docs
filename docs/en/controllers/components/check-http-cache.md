@@ -19,7 +19,7 @@ public function initialize(): void
 {
     parent::initialize();
 
-    $this->addComponent('CheckHttpCache');
+    $this->loadComponent('CheckHttpCache');
 }
 ```
 
