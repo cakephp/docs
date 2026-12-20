@@ -156,7 +156,7 @@ You can also get a key-value list out of a query result:
 ```php
 $list = $articles->find('list')->all();
 foreach ($list as $id => $title) {
-    echo "$id : $title"
+    echo "$id : $title";
 }
 ```
 
@@ -335,7 +335,7 @@ Note that most of the functions accept an additional argument to specify the typ
 to bind to the arguments and/or the return type, for example:
 
 ```php
-$query->select(['minDate' => $query->func()->min('date', ['date']);
+$query->select(['minDate' => $query->func()->min('date', ['date'])]);
 ```
 
 For details, see the documentation for `Cake\Database\FunctionsBuilder`.
@@ -2344,7 +2344,7 @@ $query = $articles->find();
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->partition('Comments.article_id'),
@@ -2421,7 +2421,7 @@ $query->window('related_article', function ($window, $query) {
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->over('related_article'),
