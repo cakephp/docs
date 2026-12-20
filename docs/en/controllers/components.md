@@ -185,6 +185,7 @@ class PostsController extends AppController
             return $this->redirect(['action' => 'index']);
         }
     }
+}
 ```
 
 > [!NOTE]
