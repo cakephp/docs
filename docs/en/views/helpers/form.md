@@ -1925,12 +1925,12 @@ error messages per field.
 Example:
 
 ```php
-// If in TicketsTable you have a 'notEmpty' validation rule:
+// If in TicketsTable you have a 'notEmptyString' validation rule:
 public function validationDefault(Validator $validator): Validator
 {
     $validator
         ->requirePresence('ticket', 'create')
-        ->notEmpty('ticket');
+        ->notEmptyString('ticket');
 }
 
 // And inside templates/Tickets/add.php you have:
@@ -2769,7 +2769,7 @@ $this->Form->addWidget(
 
 // Using an instance - requires you to resolve dependencies.
 $autocomplete = new AutocompleteWidget(
-    $this->Form->getTemplater(),
+    $this->Form->templater(),
     $this->Form->getWidgetLocator()->get('text'),
     $this->Form->getWidgetLocator()->get('label'),
 );
