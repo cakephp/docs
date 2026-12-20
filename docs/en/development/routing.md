@@ -1314,8 +1314,8 @@ $routes->scope('/', function (RouteBuilder $routes) {
     $routes->resources('Books', [
         'connectOptions' => [
             'routeClass' => 'ApiRoute',
-        ]
-    ];
+        ],
+    ]);
 });
 ```
 

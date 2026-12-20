@@ -603,7 +603,7 @@ I18n::config('default', function ($domain, $locale) {
         'default', // Formatter
         null, // Fallback (none for default domain)
         json_decode($messages, true),
-    )
+    );
 });
 ```
 
