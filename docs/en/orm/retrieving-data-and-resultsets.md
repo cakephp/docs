@@ -385,7 +385,7 @@ $query = $comments->find('threaded');
 
 // Expanded default values
 $query = $comments->find('threaded',
-    keyField: $comments->primaryKey(),
+    keyField: $comments->getPrimaryKey(),
     parentField: 'parent_id',
 );
 $results = $query->toArray();

@@ -676,7 +676,7 @@ public function doSomething(EventInterface $event): mixed
 public function doSomethingElse(EventInterface $event): void
 {
     // ...
-    $event->setResult(['order' => $alteredData] + $this->result());
+    $event->setResult(['order' => $alteredData] + $event->getResult());
 }
 
 // Using the event result

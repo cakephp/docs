@@ -213,7 +213,7 @@ public function export()
 {
     $query = $this->Articles->find()
         ->enableHydration(false)
-        ->bufferResults(false);
+        ->disableBufferedResults();
 
     return new JsonStreamResponse($query);
 }
