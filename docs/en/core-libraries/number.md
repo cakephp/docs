@@ -64,7 +64,7 @@ scheme:
 
 | `$currency` | 1234.56, formatted by currency type |
 |------------|-------------------------------------|
-| EUR        | €1.234,56                           |
+| EUR        | €1,234.56                           |
 | GBP        | £1,234.56                           |
 | USD        | $1,234.56                           |
 
@@ -247,8 +247,8 @@ Number::format($value, $options);
 
 The `$value` parameter is the number that you are planning on
 formatting for output. With no `$options` supplied, the number
-1236.334 would output as 1,236. Note that the default precision is
-zero decimal places.
+1236.334 would output as 1,236.334. Note that by default at most three
+decimal places are shown.
 
 The `$options` parameter is where the real magic for this method
 resides.
@@ -271,7 +271,7 @@ Example:
 ```php
 // Called as NumberHelper
 echo $this->Number->format('123456.7890', [
-    'places' => 2,
+    'precision' => 2,
     'before' => '¥ ',
     'after' => ' !',
 ]);
@@ -280,11 +280,11 @@ echo $this->Number->format('123456.7890', [
 echo $this->Number->format('123456.7890', [
     'locale' => 'fr_FR',
 ]);
-// Output '123 456,79 !'
+// Output '123 456,789'
 
 // Called as Number
 echo Number::format('123456.7890', [
-    'places' => 2,
+    'precision' => 2,
     'before' => '¥ ',
     'after' => ' !',
 ]);
@@ -293,7 +293,7 @@ echo Number::format('123456.7890', [
 echo Number::format('123456.7890', [
     'locale' => 'fr_FR',
 ]);
-// Output '123 456,79 !'
+// Output '123 456,789'
 ```
 
 ### Number::ordinal()
