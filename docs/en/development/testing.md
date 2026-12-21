@@ -56,7 +56,7 @@ php phpunit.phar
 > ```
 >
 > Please refer to the PHPUnit documentation for instructions regarding
-> [Globally installing the PHPUnit PHAR on Windows](https://phpunit.de/manual/current/en/installation.html#installation.phar.windows).
+> [Globally installing the PHPUnit PHAR on Windows](https://docs.phpunit.de/en/11.5/installation.html#php-archive-phar).
 
 ## Test Database Setup
 
@@ -1674,7 +1674,7 @@ $this->assertContentType('application/json');
 
 In addition to the above assertion methods, you can also use all the
 assertions in [TestSuite](https://api.cakephp.org/5.x/class-Cake.TestSuite.TestCase.html) and those
-found in [PHPUnit](https://phpunit.de/manual/current/en/appendixes.assertions.html).
+found in [PHPUnit](https://docs.phpunit.de/en/11.5/assertions.html).
 
 ### Comparing test results to a file
 
