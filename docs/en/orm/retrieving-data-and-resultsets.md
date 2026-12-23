@@ -226,16 +226,16 @@ Object (DTO). For example, an article list can use a class with just an
 ID and a title.
 
 ```php
-use App\Dto\ArticleDto;
+use App\Dto\ArticleSummaryDto;
 
 $summaries = $articles->find()
     ->select(['id', 'title'])
-    ->projectAs(ArticleDto::class)
+    ->projectAs(ArticleSummaryDto::class)
     ->all();
 ```
 
-See [Creating Your First DTO](../development/data-transfer-objects#creating-your-first-dto)
-for the `ArticleDto` class and [Projecting Results Into DTOs](query-builder#dto-projection)
+See [When to Use Multiple DTOs](../development/data-transfer-objects#when-to-use-multiple-dtos)
+for the `ArticleSummaryDto` class and [Projecting Results Into DTOs](query-builder#dto-projection)
 for details on mapping fields and associations.
 
 <a id="table-find-first"></a>
