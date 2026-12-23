@@ -87,30 +87,8 @@ or body after construction.
 
 ### Required and Optional Fields
 
-What if the writer has only entered a title? With the constructor above,
-`new ArticleDto(title: 'Baking bread')` throws an `ArgumentCountError`
-because the constructor requires both arguments.
-
-If you want to allow a title-only draft, give `$body` a default value.
-
-```php
-public function __construct(
-    public string $title,
-    public ?string $body = null,
-) {
-}
-```
-
-The `?` lets you pass `null`. The `= null` lets you omit the argument when
-calling the constructor.
-
-```php
-$article = new ArticleDto(title: 'Baking bread');
-// $article->body is null.
-```
-
-For the rest of this guide, we'll keep the original constructor because
-the preview expects both fields to be strings.
+Our preview requires both `title` and `body`. If your application supports
+title-only drafts, you could declare `public ?string $body = null` instead.
 
 ## Projecting Query Results
 
