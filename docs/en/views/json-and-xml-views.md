@@ -72,6 +72,10 @@ class ArticlesController extends AppController
 }
 ```
 
+For JSON responses, you can control which fields appear in each article by
+[returning a DTO](../development/data-transfer-objects#putting-it-together-in-a-json-api)
+with just those public properties.
+
 You can also define `serialize` as an array of view variables to combine:
 
 ```php

@@ -22,6 +22,7 @@ Introduction to all the key parts of CakePHP:
 - [Table Objects](orm/table-objects)
 - [Query Builder](orm/query-builder)
 - [Entities](orm/entities)
+- [Data Transfer Objects (DTOs)](development/data-transfer-objects)
 - [Error & Exception Handling](development/errors)
 - [Caching](core-libraries/caching)
 - [Locking](core-libraries/locking)

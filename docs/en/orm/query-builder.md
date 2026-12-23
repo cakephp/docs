@@ -761,9 +761,12 @@ After executing those lines, your result should look similar to this:
 
 ### Projecting Results Into DTOs
 
-In addition to fetching results as Entity objects or arrays, you can project
-query results directly into Data Transfer Objects (DTOs). DTOs offer several
-advantages:
+In addition to fetching results as entities or arrays, you can project
+query results directly into Data Transfer Objects (DTOs). See
+[When to Use a DTO](../development/data-transfer-objects#when-to-use-a-dto)
+for help choosing a result type.
+
+DTOs offer several advantages:
 
 - **Memory efficiency** - DTOs consume approximately 3x less memory than Entity
   objects, making them ideal for large result sets.
@@ -799,7 +802,10 @@ $articles = $articlesTable->find()
 
 #### DTO Creation Methods
 
-CakePHP supports two approaches for creating DTOs:
+For query results, CakePHP supports two approaches for creating DTOs.
+The factory method is optional here. It is required when
+[mapping request data](../development/data-transfer-objects#mapping-request-data)
+with `#[RequestToDto]`.
 
 **Reflection-based constructor mapping** - CakePHP will use reflection to map
 database columns to constructor parameters:

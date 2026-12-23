@@ -219,6 +219,25 @@ flows through a custom finder.
 > removed in 6.0. The fluent toggle returns a query whose static type still
 > claims to produce entities; prefer `unhydratedFind()` instead.
 
+### Getting DTOs Instead of Entities
+
+Since CakePHP 5.3, `projectAs()` can return each row as a Data Transfer
+Object (DTO). For example, an article list can use a class with just an
+ID and a title.
+
+```php
+use App\Dto\ArticleDto;
+
+$summaries = $articles->find()
+    ->select(['id', 'title'])
+    ->projectAs(ArticleDto::class)
+    ->all();
+```
+
+See [Creating Your First DTO](../development/data-transfer-objects#creating-your-first-dto)
+for the `ArticleDto` class and [Projecting Results Into DTOs](query-builder#dto-projection)
+for details on mapping fields and associations.
+
 <a id="table-find-first"></a>
 
 ## Getting the First Result

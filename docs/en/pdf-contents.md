@@ -16,6 +16,7 @@
 - [Locking](core-libraries/locking)
 - [Bake Console](bake)
 - [Console Commands](console-commands)
+- [Data Transfer Objects (DTOs)](development/data-transfer-objects)
 - [Debugging](development/debugging)
 - [Deployment](deployment)
 - [Mailer](core-libraries/email)
