@@ -102,8 +102,15 @@ in the Query Builder chapter.
 
 ## How CakePHP Creates DTOs
 
-Does your DTO need a `createFromArray()` method? It depends on where the
-data comes from.
+In the article list above, each row already has the `id` and `title` that
+`ArticleDto` expects, so CakePHP can call the constructor directly. When a
+writer submits an article, you may want to trim the title and ignore extra
+form fields before creating the DTO.
+
+You can put that logic in a **factory method** on your DTO called
+`createFromArray()`. CakePHP passes an array of values to this public static
+method, and the method returns a new DTO. The ORM supports both approaches.
+Request mapping always uses the factory method.
 
 | Source | Feature | `createFromArray()` |
 | --- | --- | --- |
