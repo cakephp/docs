@@ -9,7 +9,12 @@ A **Data Transfer Object** (DTO) is a PHP object that carries a specific set of
 values from one part of your application to another. You choose the fields and
 their types based on what the recipient needs.
 
-Imagine an API for creating and listing articles. A writer submits a title and
+**DTOs are independent of the model layer.** For example, a controller can
+pass an `ArticlePreviewDto` containing Markdown text and a theme name to a
+service that renders an HTML preview. This works without an entity, a table
+or a database.
+
+Now imagine an API for creating and listing articles. A writer submits a title and
 body. A reader browsing the list only needs an ID and title. Although both
 operations involve articles, they need different data.
 
