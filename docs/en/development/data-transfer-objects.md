@@ -103,13 +103,20 @@ before creating the DTO.
 
 You can put that logic in a **factory method** on your DTO called
 `createFromArray()`. CakePHP passes an array of values to this public static
-method, and the method returns a new DTO. The ORM supports both approaches.
-Request mapping always uses the factory method.
+method, and the method returns a new DTO.
 
 | Source | Feature | `createFromArray()` |
 | --- | --- | --- |
 | Query result | `projectAs()` (5.3+) | Optional, used if defined |
 | Request data | `#[RequestToDto]` (5.4+) | Required |
+
+> [!NOTE]
+> CakePHP looks for `createFromArray()` by name. Your DTO can be a plain PHP
+> class or a class from a third-party library that follows this convention.
+> No CakePHP interface or base class is required.
+>
+> If you add `createFromArray()` for request mapping, `projectAs()` will also
+> use it for every row, even if the constructor already matches the columns.
 
 For a query, a factory method is useful when you want to combine several
 columns into one property. See

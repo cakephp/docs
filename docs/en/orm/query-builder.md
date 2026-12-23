@@ -822,8 +822,8 @@ readonly class ArticleDto
 }
 ```
 
-**Factory method pattern** - If your DTO class has a `createFromArray()`
-static method, CakePHP will use that instead:
+**Factory method pattern** - Define a public static `createFromArray()`
+method to control how each row becomes a DTO.
 
 ```php
 class ArticleDto
@@ -843,6 +843,12 @@ class ArticleDto
     }
 }
 ```
+
+> [!WARNING]
+> The ORM detects `createFromArray()` by name, without requiring a CakePHP
+> interface. Once you add this method, `projectAs()` passes each row to it
+> and skips automatic constructor mapping. Your factory is then responsible
+> for creating any nested DTOs.
 
 The factory method approach is approximately 2.5x faster than reflection-based
 hydration.

@@ -454,7 +454,9 @@ class UsersController extends AppController
 }
 ```
 
-Your DTO class must implement a static `createFromArray()` method:
+`#[RequestToDto]` looks for a public static `createFromArray()` method by
+name. Your DTO must define this method, but it does not need to implement
+a CakePHP interface.
 
 ```php
 namespace App\Dto;
@@ -478,6 +480,12 @@ class UserCreateDto
     }
 }
 ```
+
+> [!WARNING]
+> If you also use this DTO with [`projectAs()`](../orm/query-builder#dto-creation-methods),
+> the ORM will call the same factory for each row. Any changes you make to
+> request values in the factory, such as trimming whitespace, will also
+> apply to query results.
 
 ### Configuring the Data Source
 
