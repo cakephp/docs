@@ -52,7 +52,7 @@ changes made:
 ### Auth
 
 - `Auth` has been removed. Use the [cakephp/authentication](https://book.cakephp.org/authentication/3/en/index.html) and
-  [cakephp/authorization](https://book.cakephp.org/authorization/3/en/index.html) plugins instead.
+  [cakephp/authorization](https://book.cakephp.org/authorization/3/) plugins instead.
 
 ### Cache
 

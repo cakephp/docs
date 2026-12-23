@@ -141,7 +141,7 @@ $xmlString = $xmlObject->asXML();
 The content of `$xmlString` will be:
 
 ```php
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <project id="1">Value of project<name>Name of project, as tag</name></project>
 ```
 
@@ -160,7 +160,7 @@ $xmlArray = [
 ];
 $xml1 = Xml::fromArray($xmlArray);
 
-$xmlArray(
+$xmlArray = [
     'root' => [
         'tag' => [
             'xmlns:pref' => 'https://cakephp.org',
@@ -170,17 +170,17 @@ $xmlArray(
             ]
         ]
     ]
-);
+];
 $xml2 = Xml::fromArray($xmlArray);
 ```
 
 The value of `$xml1` and `$xml2` will be, respectively:
 
 ```php
-<?xml version="1.0"?>
-<root xmlns="https://cakephp.org"><child>value</child>
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="https://cakephp.org"><child>value</child></root>
 
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <root><tag xmlns:pref="https://cakephp.org"><pref:item>item 1</pref:item><pref:item>item 2</pref:item></tag></root>
 ```
 
@@ -193,7 +193,7 @@ your document type to add, remove, or manipulate child nodes:
 // Using SimpleXML
 $myXmlOriginal = '<?xml version="1.0"?><root><child>value</child></root>';
 $xml = Xml::build($myXmlOriginal);
-$xml->root->addChild('young', 'new value');
+$xml->addChild('young', 'new value');
 
 // Using DOMDocument
 $myXmlOriginal = '<?xml version="1.0"?><root><child>value</child></root>';

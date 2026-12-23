@@ -10,6 +10,8 @@ static で用意しており、まさにこれをするのに使えます。
 CakePHP の Hash クラスは Inflector クラスと同様で、どのモデルや
 コントローラーからでも呼ぶことができます。 例: `Hash::combine()` 。
 
+<a id="hash-path-syntax"></a>
+
 ## Hash パス構文
 
 下記のパス構文は `Hash` が持つすべてのメソッドで使われるものです。
@@ -489,14 +491,14 @@ $res = Hash::flatten($arr);
 
 ```php
 $data = [
-    '0.Post.id' => 1,
-    '0.Post.title' => First Post,
-    '0.Author.id' => 1,
-    '0.Author.user' => Kyle,
-    '1.Post.id' => 2,
-    '1.Post.title' => Second Post,
-    '1.Author.id' => 3,
-    '1.Author.user' => Crystal,
+    '0.Post.id' => '1',
+    '0.Post.title' => 'First Post',
+    '0.Author.id' => '1',
+    '0.Author.user' => 'Kyle',
+    '1.Post.id' => '2',
+    '1.Post.title' => 'Second Post',
+    '1.Author.id' => '3',
+    '1.Author.user' => 'Crystal',
 ];
 $res = Hash::expand($data);
 /* $res は以下のようになります:

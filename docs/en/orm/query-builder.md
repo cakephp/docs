@@ -156,7 +156,7 @@ You can also get a key-value list out of a query result:
 ```php
 $list = $articles->find('list')->all();
 foreach ($list as $id => $title) {
-    echo "$id : $title"
+    echo "$id : $title";
 }
 ```
 
@@ -335,7 +335,7 @@ Note that most of the functions accept an additional argument to specify the typ
 to bind to the arguments and/or the return type, for example:
 
 ```php
-$query->select(['minDate' => $query->func()->min('date', ['date']);
+$query->select(['minDate' => $query->func()->min('date', ['date'])]);
 ```
 
 For details, see the documentation for `Cake\Database\FunctionsBuilder`.
@@ -619,7 +619,7 @@ To build complex order clauses, use a Closure to build order expressions:
 
 ```php
 $query->orderByAsc(function (QueryExpression $exp, SelectQuery $query) {
-    return $exp->addCase(/* ... */);
+    return $exp->case()->when(/* ... */)->then(/* ... */);
 });
 ```
 
@@ -769,7 +769,7 @@ $published = $query->expr()
 # CASE published WHEN true THEN 'Y' ELSE 'N' END;
 ```
 
-The `addCase` function can also chain together multiple statements to create
+`when()` and `then()` can also be chained to create
 `if .. then .. [elseif .. then .. ] [ .. else ]` logic inside your SQL.
 
 If we wanted to classify cities into SMALL, MEDIUM, or LARGE based on population
@@ -778,15 +778,13 @@ size, we could do the following:
 ```php
 $query = $cities->find()
     ->where(function (QueryExpression $exp, SelectQuery $q) {
-        return $exp->addCase(
-            [
-                $q->expr()->lt('population', 100000),
-                $q->expr()->between('population', 100000, 999000),
-                $q->expr()->gte('population', 999001),
-            ],
-            ['SMALL',  'MEDIUM', 'LARGE'], # values matching conditions
-            ['string', 'string', 'string'], # type of each value
-        );
+        return $exp->case()
+            ->when($q->expr()->lt('population', 100000))
+            ->then('SMALL')
+            ->when($q->expr()->between('population', 100000, 999000))
+            ->then('MEDIUM')
+            ->when($q->expr()->gte('population', 999001))
+            ->then('LARGE');
     });
 # WHERE CASE
 #   WHEN population < 100000 THEN 'SMALL'
@@ -795,19 +793,15 @@ $query = $cities->find()
 #   END
 ```
 
-Any time there are fewer case conditions than values, `addCase` will
-automatically produce an `if .. then .. else` statement:
+Use `else()` to produce an `if .. then .. else` statement:
 
 ```php
 $query = $cities->find()
     ->where(function (QueryExpression $exp, SelectQuery $q) {
-        return $exp->addCase(
-            [
-                $q->expr()->eq('population', 0),
-            ],
-            ['DESERTED', 'INHABITED'], # values matching conditions
-            ['string', 'string'], # type of each value
-        );
+        return $exp->case()
+            ->when($q->expr()->eq('population', 0))
+            ->then('DESERTED')
+            ->else('INHABITED');
     });
 # WHERE CASE
 #   WHEN population = 0 THEN 'DESERTED' ELSE 'INHABITED' END
@@ -2452,7 +2446,7 @@ $query = $articles->find();
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->partition('Comments.article_id'),
@@ -2529,7 +2523,7 @@ $query->window('related_article', function ($window, $query) {
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->over('related_article'),

@@ -786,7 +786,7 @@ the type mapping. During our application bootstrap we should do the following:
 ```php
 use Cake\Database\TypeFactory;
 
-TypeFactory::map('point_mutation', \App\Database\Type\PointMutationType:class);
+TypeFactory::map('point_mutation', \App\Database\Type\PointMutationType::class);
 ```
 
 We then have two ways to use our datatype in our models.
@@ -869,6 +869,7 @@ class PointMutationType extends BaseType
             'length' => null,
         ];
     }
+}
 ```
 
 The `$definition` data passed to `convertColumnDefinition()` will contain

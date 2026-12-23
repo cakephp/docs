@@ -191,17 +191,17 @@ following:
 ```php
 // Get constraints. Will return the
 // names of all constraints.
-$constraints = $schema->constraints()
+$constraints = $schema->constraints();
 
 // Get data about a single constraint.
-$constraint = $schema->constraint('author_id_idx')
+$constraint = $schema->constraint('author_id_idx');
 
 // Get indexes. Will return the
 // names of all indexes.
-$indexes = $schema->indexes()
+$indexes = $schema->indexes();
 
 // Get data about a single index.
-$index = $schema->index('author_id_idx')
+$index = $schema->index('author_id_idx');
 ```
 
 #### PostgreSQL Index Access Methods

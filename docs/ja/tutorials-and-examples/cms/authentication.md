@@ -1,7 +1,7 @@
 # CMS チュートリアル - 認証
 
 CMS にはユーザーがいますので、
-[cakephp/authentication](https://book.cakephp.org/authentication/2) プラグインを使用してログインできるようにします。
+[cakephp/authentication](https://book.cakephp.org/authentication/) プラグインを使用してログインできるようにします。
 まず、パスワードがデータベースに安全に保存されるようにします。
 次に、ログインとログアウト機能を提供し、新規ユーザーを登録できるようにします。
 
@@ -10,7 +10,7 @@ CMS にはユーザーがいますので、
 composer を使用して認証プラグインをインストール
 
 ```bash
-composer require "cakephp/authentication:^2.0"
+composer require "cakephp/authentication:^4.0"
 ```
 
 ### パスワードハッシュ化の追加
@@ -123,8 +123,9 @@ public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue
     $middlewareQueue
         // ... 前に追加された他のミドルウェア
         ->add(new RoutingMiddleware($this))
-        // RoutingMiddleware の後に認証を追加
-        ->add(new AuthenticationMiddleware($this));
+        ->add(new BodyParserMiddleware())
+        // RoutingMiddleware と BodyParserMiddleware の後に認証を追加
+        ->add(new AuthenticationMiddleware($this)); // [!code ++]
 
     return $middlewareQueue;
 }
@@ -146,11 +147,10 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
         ],
         'loginUrl' => Router::url('/users/login'),
         'identifier' => [
-            'Authentication.Password' => [
-                'fields' => [
-                    'username' => 'email',
-                    'password' => 'password',
-                ],
+            'className' => 'Authentication.Password',
+            'fields' => [
+                'username' => 'email',
+                'password' => 'password',
             ],
         ],
     ]);
@@ -166,11 +166,11 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
 public function initialize(): void
 {
     parent::initialize();
-    $this->loadComponent('RequestHandler');
     $this->loadComponent('Flash');
 
     // 認証結果を確認し、サイトのロックを行うために次の行を追加します
     $this->loadComponent('Authentication.Authentication');
+}
 ```
 
 リクエスト毎に `AuthenticationMiddleware` はリクエストされたセッションを検査し、認証されたユーザーを探します。
@@ -201,13 +201,11 @@ public function login()
     $result = $this->Authentication->getResult();
     // POST, GET を問わず、ユーザーがログインしている場合はリダイレクトします
     if ($result && $result->isValid()) {
-        // redirect to /articles after login success
-        $redirect = $this->request->getQuery('redirect', [
+        $target = $this->Authentication->getLoginRedirect() ?? [
             'controller' => 'Articles',
             'action' => 'index',
-        ]);
-
-        return $this->redirect($redirect);
+        ];
+        return $this->redirect($target);
     }
     // ユーザーが submit 後、認証失敗した場合は、エラーを表示します
     if ($this->request->is('post') && !$result->isValid()) {
@@ -256,9 +254,11 @@ public function beforeFilter(\Cake\Event\EventInterface $event)
 
 > [!NOTE]
 > ハッシュ化されたパスワードを持つユーザーがまだいない場合、
-> AppController の `loadComponent('Authentication.Authentication')` 行をコメントアウトし、
+> AppController の `loadComponent('Authentication.Authentication')` 行と、
+> AppController および UsersController の `beforeFilter()` 内の
+> `addUnauthenticatedActions()` 行をコメントアウトし、
 > `/users/add` に移動して、email と password を入力する新規ユーザーを作成します。
-> 一時的にコメントした行のコメントを外してください！
+> コメントアウトした行を元に戻してください！
 
 ログインする前に `/articles/add` にアクセスして試してください!
 このアクションは許可されていないため、ログインページにリダイレクトされます。

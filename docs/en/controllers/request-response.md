@@ -930,7 +930,7 @@ formatters:
 
 ```php
 // Good - streams one row at a time
-$query = $this->Articles->find()->bufferResults(false);
+$query = $this->Articles->find()->disableBufferedResults();
 return new JsonStreamResponse($query);
 
 // Avoid - formatters like map(), combine() buffer results internally

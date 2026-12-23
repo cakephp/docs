@@ -176,7 +176,7 @@ An example using closure:
 ```php
 $query = $categories->find('treeList',
     valuePath: function($entity){
-        return $entity->url . ' ' . $entity->id
+        return $entity->url . ' ' . $entity->id;
     }
 );
 ```
