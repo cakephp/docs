@@ -5,9 +5,18 @@ description: "Learn when to use a DTO or an entity in CakePHP. Build an article 
 
 # Data Transfer Objects (DTOs)
 
-A writer opens a draft called *Baking bread*, changes the title to *Baking
-sourdough* and clicks **Preview**. The preview should show the new title.
-Opening the saved draft in another tab should still show the old one.
+The **Data Transfer Object** (DTO) pattern is common in software development.
+It groups related values into a single object that you can pass between
+parts of an application.
+
+In PHP, a DTO can be a plain class with a few typed properties. CakePHP
+builds on this pattern by letting you populate DTOs directly from request
+data and database query results.
+
+Consider an article editor. A writer changes the title of a draft from
+*Baking bread* to *Baking sourdough* and clicks **Preview**. The preview
+should show the new title. Opening the saved draft in another tab should
+still show the old one.
 
 Both pages can use the same template, **templates/Articles/preview.php**.
 
@@ -16,10 +25,8 @@ Both pages can use the same template, **templates/Articles/preview.php**.
 <p><?= h($article->body) ?></p>
 ```
 
-The template needs two strings, `title` and `body`. A **Data Transfer
-Object** (DTO) is a PHP object that carries a set of values like these
-between parts of your application. Here we'll use one `ArticleDto` to
-pass the text to the template, whether it came from
+The template needs two strings, `title` and `body`. We'll use the same
+`ArticleDto` to supply both, whether the text comes from
 [a saved draft](#projecting-query-results) or [a form](#mapping-request-data).
 
 ## When to Use a DTO
