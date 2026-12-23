@@ -1,38 +1,55 @@
 ---
 title: "Data Transfer Objects (DTOs)"
-description: "Use DTOs in CakePHP to map request data, pass typed input to a service, and return selected fields from ORM queries as JSON."
+description: "Learn when to use a DTO or an entity in CakePHP. Build an article preview that works with saved drafts and unsaved form data."
 ---
 
 # Data Transfer Objects (DTOs)
 
-A **Data Transfer Object** (DTO) is a PHP object that carries a specific set of
-values from one part of your application to another. You choose the fields and
-their types based on what the recipient needs.
+When you edit an article in CakePHP, an [entity](../orm/entities) already
+does a lot for you. It tracks changes, holds validation errors and gives
+your template access to the article's fields. Why add another class?
 
-Imagine a writer previewing an article. The preview template needs the title
-and body. The writer might be opening a saved draft or submitting new text
-from a form. Either way, the template can use the same `ArticleDto`.
+Imagine adding a **Preview** button to your editor. To preview a saved
+draft, you load it from the database. To preview a writer's latest edits,
+you read the text from the form. Either way, the preview template needs
+just two strings, `title` and `body`.
 
-**DTOs are independent of the model layer.** You can render a preview from
-the submitted text without using an entity, a table or a database.
+A **Data Transfer Object** (DTO) is a PHP object that carries the values
+another part of your application needs. For the preview, we'll define an
+`ArticleDto` whose constructor requires those two strings. Whether you
+start with a [query result](#projecting-query-results) or
+[form data](#mapping-request-data), the template can always read
+`$article->title` and `$article->body`.
 
-We'll build one `ArticleDto` and use it for both
-[query results](#projecting-query-results) and
-[request data](#mapping-request-data). Later, we'll see
-[when to use multiple DTOs](#when-to-use-multiple-dtos).
+**DTOs are independent of the model layer.** You can build the preview
+directly from the submitted text without creating an entity or loading a
+table.
 
 ## When to Use a DTO
 
-| Choose | When you need to |
-| --- | --- |
-| An array | Work with a few values locally or handle varying keys |
-| A DTO | Pass a known set of typed values to another class or a view |
-| An [entity](../orm/entities) | Track changes, inspect errors or save a record |
+An entity can represent an unsaved article too. The advantage of a DTO is
+that **it makes the preview's requirements explicit**.
 
-If your action already passes form data straight to `newEntity()` and saves
-the result, you can keep doing that. A DTO becomes useful when, for example,
-a controller and a console command both need to tell a service what to create.
-A type declaration on the service method shows both callers what to supply.
+Suppose someone reuses a query from the article list for the preview. It
+selects only `id` and `title`. The result is still an `Article` entity, so
+you might only discover the missing `body` when you render the preview.
+With the constructor shown below, PHP reports the missing argument as
+soon as CakePHP tries to create the `ArticleDto`.
+
+If the form already works well with an entity, adding a DTO just to copy
+the same fields gives you an extra class to maintain.
+
+| What do you need to do? | What to use |
+| --- | --- |
+| Edit an article, show validation errors or save changes | An entity |
+| Give the preview a title and body from either a query or a form | A DTO |
+| Read a few values once in the current method | An array |
+
+You can use both objects in the same controller. In this guide, `preview()`
+passes the DTO to the template. The `add()` action uses its values to
+[validate and save an entity](#validating-and-saving-the-article).
+If another view needs different fields, you can
+[give it its own DTO](#when-to-use-multiple-dtos).
 
 ## Creating Your First DTO
 
@@ -167,8 +184,11 @@ echo $input->title; // Baking bread
 ```
 
 The factory trims whitespace and ignores the extra `published` key.
-The earlier `projectAs()` query now calls this factory too, so both the
-saved draft and the form submission get the same whitespace treatment.
+The earlier `projectAs()` query now calls this factory too. Remember the
+query that left out `body`? The factory now supplies an empty string, so
+the constructor receives both arguments. If a missing field should be an
+error for saved drafts, you can
+[use separate DTOs](#when-to-use-multiple-dtos) for queries and forms.
 
 Since CakePHP 5.4, adding `#[RequestToDto]` to a controller action parameter
 tells CakePHP to call this factory **before the action runs**. For this
