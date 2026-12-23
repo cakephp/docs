@@ -96,6 +96,10 @@ for each result. CakePHP matches the selected field names to the constructor
 parameters. If you leave out `title`, CakePHP cannot supply the required
 `$title` argument.
 
+For more ways to map rows and associated data, see
+[Projecting Results Into DTOs](../orm/query-builder#dto-projection)
+in the Query Builder chapter.
+
 ## How CakePHP Creates DTOs
 
 Does your DTO need a `createFromArray()` method? It depends on where the
@@ -177,6 +181,8 @@ public function add(
 ```
 
 You don't need to register the DTO as a service. See
+[Request to DTO Mapping](dependency-injection#request-to-dto-mapping)
+for details on the attribute and
 [Configuring the Data Source](dependency-injection#configuring-the-data-source)
 for query parameters and the default behavior.
 
@@ -233,7 +239,8 @@ class ArticleCreator
 }
 ```
 
-`newEntity()` runs the table validator and records errors on the entity.
+`newEntity()` runs the [table validator](../orm/validation#validating-request-data)
+and records errors on the entity.
 Make sure `title` and `body` allow [mass assignment](../orm/entities#mass-assignment).
 If the [save](../orm/saving-data#saving-entities) fails, `saveOrFail()` throws
 a `PersistenceFailedException` that gives you access to the entity.
@@ -311,6 +318,10 @@ only the public properties of `ArticleDto`.
 Try submitting a title containing only spaces. The factory trims it, the
 table validator rejects the empty title, and the action returns status `422`
 with the message `Enter a title.` under `errors.title`.
+
+To build a response directly from a query and include computed fields such
+as a URL slug, see
+[Using DTOs for API Responses](../orm/query-builder#using-dtos-for-api-responses).
 
 ## Including Associated Data
 
