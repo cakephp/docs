@@ -85,6 +85,33 @@ echo $article->title; // Baking bread
 Using `readonly` is optional. Here it prevents callers from changing the title
 or body after construction.
 
+### Required and Optional Fields
+
+What if the writer has only entered a title? With the constructor above,
+`new ArticleDto(title: 'Baking bread')` throws an `ArgumentCountError`
+because the constructor requires both arguments.
+
+If you want to allow a title-only draft, give `$body` a default value.
+
+```php
+public function __construct(
+    public string $title,
+    public ?string $body = null,
+) {
+}
+```
+
+The `?` lets you pass `null`. The `= null` lets you omit the argument when
+calling the constructor.
+
+```php
+$article = new ArticleDto(title: 'Baking bread');
+// $article->body is null.
+```
+
+For the rest of this guide, we'll keep the original constructor because
+the preview expects both fields to be strings.
+
 ## Projecting Query Results
 
 To preview a saved draft, you can have CakePHP build the same `ArticleDto`
@@ -106,6 +133,10 @@ echo $article->title; // Baking bread
 CakePHP matches the selected fields, `title` and `body`, to the constructor
 parameters. The query uses `id` to find the draft, so you can leave it out
 of both `select()` and the DTO.
+
+When a column is missing, CakePHP's constructor mapping uses the parameter's
+default value. If there is no default but the parameter allows `null`,
+CakePHP supplies `null`. Otherwise, PHP reports a missing argument.
 
 For more ways to map rows and associated data, see
 [Projecting Results Into DTOs](../orm/query-builder#dto-projection)
