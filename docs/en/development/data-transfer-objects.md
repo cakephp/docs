@@ -5,57 +5,44 @@ description: "Learn when to use a DTO or an entity in CakePHP. Build an article 
 
 # Data Transfer Objects (DTOs)
 
-When you edit an article in CakePHP, an [entity](../orm/entities) already
-does a lot for you. It tracks changes, holds validation errors and gives
-your template access to the article's fields. Why add another class?
+A writer opens a draft called *Baking bread*, changes the title to *Baking
+sourdough* and clicks **Preview**. The preview should show the new title.
+Opening the saved draft in another tab should still show the old one.
 
-Imagine adding a **Preview** button to your editor. To preview a saved
-draft, you load it from the database. To preview a writer's latest edits,
-you read the text from the form. Either way, the preview template needs
-just two strings, `title` and `body`.
+Both pages can use the same template, **templates/Articles/preview.php**.
 
-A **Data Transfer Object** (DTO) is a PHP object that carries the values
-another part of your application needs. For the preview, we'll define an
-`ArticleDto` whose constructor requires those two strings. Whether you
-start with a [query result](#projecting-query-results) or
-[form data](#mapping-request-data), the template can always read
-`$article->title` and `$article->body`.
+```php
+<h1><?= h($article->title) ?></h1>
+<p><?= h($article->body) ?></p>
+```
 
-**DTOs are independent of the model layer.** You can build the preview
-directly from the submitted text without creating an entity or loading a
-table.
+The template needs two strings, `title` and `body`. A **Data Transfer
+Object** (DTO) is a PHP object that carries a set of values like these
+between parts of your application. Here we'll use one `ArticleDto` to
+pass the text to the template, whether it came from
+[a saved draft](#projecting-query-results) or [a form](#mapping-request-data).
 
 ## When to Use a DTO
 
-An entity can represent an unsaved article too. The advantage of a DTO is
-that **it makes the preview's requirements explicit**.
+If you already have an [Article entity](../orm/entities) for the edit form,
+you can pass it straight to the template. An entity can hold unsaved changes
+as well as the values you read from the database. If you only need a few
+form values inside one action, an array is often enough.
 
-Suppose someone reuses a query from the article list for the preview. It
-selects only `id` and `title`. The result is still an `Article` entity, so
-you might only discover the missing `body` when you render the preview.
-With the constructor shown below, PHP reports the missing argument as
-soon as CakePHP tries to create the `ArticleDto`.
+A DTO helps when several parts of your application need to agree on which
+fields to supply. A query might return an article without its body. A form might
+send extra fields such as `published`. By giving `ArticleDto` a constructor
+that takes exactly two strings, we make the preview's requirements explicit
+in one place.
 
-If the form already works well with an entity, adding a DTO just to copy
-the same fields gives you an extra class to maintain.
-
-| What do you need to do? | What to use |
-| --- | --- |
-| Edit an article, show validation errors or save changes | An entity |
-| Give the preview a title and body from either a query or a form | A DTO |
-| Read a few values once in the current method | An array |
-
-You can use both objects in the same controller. In this guide, `preview()`
-passes the DTO to the template. The `add()` action uses its values to
-[validate and save an entity](#validating-and-saving-the-article).
-If another view needs different fields, you can
-[give it its own DTO](#when-to-use-multiple-dtos).
+DTOs are independent of the model layer. A writer can preview a few lines
+of text without the controller loading a table. When the writer clicks
+**Save**, we can [use an entity](#validating-and-saving-the-article) to
+track changes and show validation errors.
 
 ## Creating Your First DTO
 
-Create **src/Dto/ArticleDto.php** with the two fields needed for the preview.
-We use **src/Dto/** to keep DTOs together. CakePHP requires no special
-directory, base class or interface.
+Start with the fields the template reads. Create **src/Dto/ArticleDto.php**.
 
 ```php
 namespace App\Dto;
@@ -70,167 +57,140 @@ readonly class ArticleDto
 }
 ```
 
-You can create and read this object like any other PHP object.
+We keep our DTOs in **src/Dto/** and use `readonly` because the preview
+only reads the text. Both choices are optional.
+
+### Required and Optional Fields
+
+This preview always expects a string for each field. If your template needs
+to distinguish a missing body from an empty one, you could declare
+`public ?string $body = null` instead.
+
+## Projecting Query Results
+
+For the saved draft, you could fetch an entity with `$this->Articles->get($id)`.
+Here we only need the two fields in `ArticleDto`. Since CakePHP 5.3, you can
+ask the ORM to build that object directly with `projectAs()`.
 
 ```php
+// src/Controller/ArticlesController.php
 use App\Dto\ArticleDto;
+use Cake\Http\Response;
 
+public function draft(int $id): Response
+{
+    $article = $this->Articles->find()
+        ->select(['title', 'body'])
+        ->where(['id' => $id])
+        ->projectAs(ArticleDto::class)
+        ->firstOrFail();
+
+    $this->set('article', $article);
+
+    return $this->render('preview');
+}
+```
+
+The query uses `id` to find the article. Only `title` and `body` go into the
+DTO. For our saved draft, you could build the same object by hand.
+
+```php
 $article = new ArticleDto(
     title: 'Baking bread',
     body: 'Mix the flour and water.',
 );
-echo $article->title; // Baking bread
 ```
 
-Using `readonly` is optional. Here it prevents callers from changing the title
-or body after construction.
+Try removing `body` from `select()`. The same query could still return
+an `Article` entity with just a title. With `ArticleDto`, PHP reports a
+missing constructor argument before the template runs.
 
-### Required and Optional Fields
-
-Our preview requires both `title` and `body`. If your application supports
-title-only drafts, you could declare `public ?string $body = null` instead.
-
-## Projecting Query Results
-
-To preview a saved draft, you can have CakePHP build the same `ArticleDto`
-from a query result. Since CakePHP 5.3, `projectAs()` lets you choose the
-class for each row. In `ArticlesController`, fetch the draft with ID `1`.
-
-```php
-use App\Dto\ArticleDto;
-
-$article = $this->Articles->find()
-    ->select(['title', 'body'])
-    ->where(['id' => 1])
-    ->projectAs(ArticleDto::class)
-    ->firstOrFail();
-
-echo $article->title; // Baking bread
-```
-
-CakePHP matches the selected fields, `title` and `body`, to the constructor
-parameters. The query uses `id` to find the draft, so you can leave it out
-of both `select()` and the DTO.
-
-When a column is missing, CakePHP's constructor mapping uses the parameter's
-default value. If there is no default but the parameter allows `null`,
-CakePHP supplies `null`. Otherwise, PHP reports a missing argument.
-
-For more ways to map rows and associated data, see
-[Projecting Results Into DTOs](../orm/query-builder#dto-projection)
-in the Query Builder chapter.
-
-## How CakePHP Creates DTOs
-
-The query above returns the `title` and `body` that `ArticleDto` expects,
-so CakePHP can call the constructor directly. When a writer submits an
-article, you may want to trim the title and ignore extra form fields
-before creating the DTO.
-
-You can put that logic in a **factory method** on your DTO called
-`createFromArray()`. CakePHP passes an array of values to this public static
-method, and the method returns a new DTO.
-
-| Source | Feature | `createFromArray()` |
-| --- | --- | --- |
-| Query result | `projectAs()` (5.3+) | Optional, used if defined |
-| Request data | `#[RequestToDto]` (5.4+) | Required |
-
-> [!NOTE]
-> CakePHP looks for `createFromArray()` by name. Your DTO can be a plain PHP
-> class or a class from a third-party library that follows this convention.
-> No CakePHP interface or base class is required.
->
-> If you add `createFromArray()` for request mapping, `projectAs()` will also
-> use it for every row, even if the constructor already matches the columns.
-
-For a query, a factory method is useful when you want to combine several
-columns into one property. See
-[DTO Creation Methods](../orm/query-builder#dto-creation-methods).
+CakePHP matches columns to constructor parameters by name. For a missing
+column it uses the parameter's default value, or `null` if the parameter
+allows it. See [Projecting Results Into DTOs](../orm/query-builder#dto-projection)
+for more on how the ORM builds each result.
 
 ## Mapping Request Data
 
-Now the writer wants to preview unsaved changes. The form submits the same
-two fields as the query. Add `createFromArray()` to **src/Dto/ArticleDto.php**
-so CakePHP can build an `ArticleDto` from those fields.
+The writer has changed the title to *Baking sourdough*. Reading the article
+from the database again would give us the old title. Instead, the editor
+posts these fields to the `preview` action.
 
-```php
-namespace App\Dto;
-
-readonly class ArticleDto
-{
-    public function __construct(
-        public string $title,
-        public string $body,
-    ) {
-    }
-
-    public static function createFromArray(array $data): self
-    {
-        $title = $data['title'] ?? '';
-        $body = $data['body'] ?? '';
-
-        return new self(
-            title: is_string($title) ? trim($title) : '',
-            body: is_string($body) ? trim($body) : '',
-        );
-    }
-}
+```text
+title = Baking sourdough
+body  = Mix the flour and water.
 ```
 
-You can try the mapping before connecting it to a controller.
+Since CakePHP 5.4, you can use `#[RequestToDto]` to receive the submitted
+values as an `ArticleDto`. Add this action to `ArticlesController`, keeping
+the `ArticleDto` import from above.
 
 ```php
-use App\Dto\ArticleDto;
-
-$input = ArticleDto::createFromArray([
-    'title' => '  Baking bread  ',
-    'body' => 'Mix the flour and water.',
-    'published' => true,
-]);
-
-echo $input->title; // Baking bread
-```
-
-The factory trims whitespace and ignores the extra `published` key.
-The earlier `projectAs()` query now calls this factory too. Remember the
-query that left out `body`? The factory now supplies an empty string, so
-the constructor receives both arguments. If a missing field should be an
-error for saved drafts, you can
-[use separate DTOs](#when-to-use-multiple-dtos) for queries and forms.
-
-Since CakePHP 5.4, adding `#[RequestToDto]` to a controller action parameter
-tells CakePHP to call this factory **before the action runs**. For this
-endpoint, choose `Body` explicitly so that query string parameters cannot
-supply article fields.
-
-```php
-use App\Dto\ArticleDto;
 use Cake\Controller\Attribute\Enum\RequestToDtoSource;
 use Cake\Controller\Attribute\RequestToDto;
 
 public function preview(
-    #[RequestToDto(source: RequestToDtoSource::Body)] ArticleDto $input,
+    #[RequestToDto(source: RequestToDtoSource::Body)] ArticleDto $article,
 ): void {
-    $this->set('article', $input);
+    $this->request->allowMethod('post');
+    $this->set('article', $article);
 }
 ```
 
-The preview template can now read `$article->title` and `$article->body`
-just as it would for the saved draft.
+The attribute needs one more piece. Before calling `preview()`, CakePHP
+passes the request body to a public static **factory method** on
+`ArticleDto`. Add this method to choose which fields to keep and how to
+handle incomplete drafts.
 
-You don't need to register the DTO as a service. See
-[Request to DTO Mapping](dependency-injection#request-to-dto-mapping)
-for details on the attribute and
-[Configuring the Data Source](dependency-injection#configuring-the-data-source)
-for query parameters and the default behavior.
+```php
+// In src/Dto/ArticleDto.php
+public static function createFromArray(array $data): self
+{
+    $title = $data['title'] ?? '';
+    $body = $data['body'] ?? '';
+
+    return new self(
+        title: is_string($title) ? trim($title) : '',
+        body: is_string($body) ? trim($body) : '',
+    );
+}
+```
+
+Submit the form and the heading reads *Baking sourdough*. Open the saved
+draft and it still reads *Baking bread*. Both actions render the same
+template, and previewing an edit leaves the database untouched.
+
+We chose `Body` so that query parameters can't supply the article fields.
+For the default behavior and other sources, see
+[Request to DTO Mapping](dependency-injection#request-to-dto-mapping).
+
+### How CakePHP Creates DTOs
+
+Adding `createFromArray()` also changes the original query. The ORM now
+calls the same factory as the controller, so both previews trim whitespace
+and use an empty string for missing or non-string values.
+
+| Source | How CakePHP creates the DTO |
+| --- | --- |
+| `projectAs()` (5.3+) | Uses the factory if present, otherwise the constructor |
+| `#[RequestToDto]` (5.4+) | Requires the factory |
+
+> [!NOTE]
+> CakePHP finds `createFromArray()` by name. No CakePHP interface or base
+> class is required. This also works with third-party DTOs that follow the
+> same convention.
+
+If you want a missing `body` to be an error in a query but allow it in a
+form, you can [use separate DTOs](#when-to-use-multiple-dtos).
+For more examples, see
+[DTO Creation Methods](../orm/query-builder#dto-creation-methods).
 
 ## Validating and Saving the Article
 
-When the writer decides to save the article, the title and body must both
-have content. Mapping data into a DTO doesn't run your table's validation
-rules. Our factory turns missing, blank or non-string values into empty
-strings so the table validator can report an error for each affected field.
+A blank title is fine for a preview. For a new article, we want to show
+the writer an error if either field is blank. Mapping the request to an
+`ArticleDto` doesn't run the table's validation rules. That happens when
+we pass the values to `patchEntity()`.
 
 In **src/Model/Table/ArticlesTable.php**, add these rules to your
 [default validator](../orm/validation#creating-a-default-validation-set).
@@ -246,16 +206,10 @@ public function validationDefault(Validator $validator): Validator
 }
 ```
 
-In `ArticlesController::add()`, use the same `ArticleDto` as in the preview.
-Pass the two fields to `patchEntity()` so the table can validate them before
-saving the article.
+The `add()` action can take the same input as `preview()`. It uses the
+imports already in `ArticlesController`.
 
 ```php
-use App\Dto\ArticleDto;
-use Cake\Controller\Attribute\Enum\RequestToDtoSource;
-use Cake\Controller\Attribute\RequestToDto;
-use Cake\Http\Response;
-
 public function add(
     #[RequestToDto(source: RequestToDtoSource::Body)] ArticleDto $input,
 ): ?Response {
@@ -277,24 +231,21 @@ public function add(
 }
 ```
 
-On the first visit, the form receives an empty entity. On submission,
-`$input` carries the submitted values and `$article` holds the fields and
-any [validation errors](../orm/validation#validating-request-data).
 Make sure `title` and `body` allow [mass assignment](../orm/entities#mass-assignment).
-
-Try submitting a title containing only spaces. The factory trims it, the
-table validator rejects the empty title, and the form can display
-`Enter a title.` When the [save](../orm/saving-data#saving-entities)
-succeeds, the browser redirects to the article list.
+Try submitting a title containing only spaces. The factory trims it to an
+empty string. The table validator records the
+[validation error](../orm/validation#validating-request-data) on `$article`,
+so the form can display `Enter a title.` Fill in both fields and a successful
+[save](../orm/saving-data#saving-entities) redirects you to the article list.
 
 ## Using DTOs in JSON Responses
 
-Suppose you want the article list to return just the title and body of each
-article. You already have a class with those two fields. Use `projectAs()`
-to create an `ArticleDto` for each row and let `JsonView` serialize the list.
+The editor also offers a JSON feed. It should include just the title and
+body of each article, even if you later add an internal `editor_notes` field
+to the table. Reuse `ArticleDto` to choose the fields in each item and let
+`JsonView` serialize the list.
 
 ```php
-use App\Dto\ArticleDto;
 use Cake\View\JsonView;
 
 public function viewClasses(): array
@@ -339,14 +290,12 @@ For an example that adds computed fields such as a URL slug, see
 
 ## When to Use Multiple DTOs
 
-One `ArticleDto` works for the saved draft and the form because both use
-the same fields and mapping rules. CakePHP lets you choose how many DTOs
-you need for a given entity.
+The preview and the feed both use the same two fields. A sidebar linking
+to articles needs the ID for each link and the title for its label. Adding
+a public `id` property to `ArticleDto` would also put it in the JSON feed.
 
-Now suppose you need a sidebar with links to recent articles. Each link
-needs an ID and a title. You can skip fetching the body and keep the JSON
-response above unchanged by giving the sidebar its own class in
-**src/Dto/ArticleSummaryDto.php**.
+This is a good reason to introduce a second DTO. Give the sidebar its own
+class in **src/Dto/ArticleSummaryDto.php**.
 
 ```php
 namespace App\Dto;
@@ -380,9 +329,8 @@ the stored values directly.
 
 ## Including Associated Data
 
-Suppose the sidebar should also display each author's name. You can
-extend the summary without changing what writers submit. Create
-**src/Dto/AuthorDto.php**.
+To show the author's name beside each link, extend the summary. Start
+with **src/Dto/AuthorDto.php**.
 
 ```php
 namespace App\Dto;
@@ -425,7 +373,7 @@ $summaries = $this->Articles->find()
     ->all();
 
 foreach ($summaries as $summary) {
-    echo $summary->author?->name ?? 'Unknown author';
+    echo h($summary->author?->name ?? 'Unknown author');
 }
 ```
 
@@ -453,5 +401,13 @@ class ArticleExporter
 }
 ```
 
-You can call `$exporter->asText($article)` with a saved draft or an unsaved
-preview. The service needs no access to the request or the database.
+You can try the exporter without setting up a request or a database.
+
+```php
+use App\Dto\ArticleDto;
+use App\Service\ArticleExporter;
+
+$article = new ArticleDto('Baking sourdough', 'Mix the flour and water.');
+$exporter = new ArticleExporter();
+echo $exporter->asText($article);
+```
