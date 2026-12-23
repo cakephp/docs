@@ -1305,8 +1305,8 @@ $routes->scope('/', callback: function (RouteBuilder $routes) {
         options: [
             'connectOptions' => [
                 'routeClass' => 'ApiRoute',
-            ]
-        ]
+            ],
+        ],
     );
 });
 ```

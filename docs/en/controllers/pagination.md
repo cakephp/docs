@@ -146,6 +146,66 @@ class ArticlesController extends AppController
 When using the `SimplePaginator` you will not be able to generate page
 numbers, counter data, links to the last page, or total record count controls.
 
+## Cursor Pagination
+
+`Cake\Datasource\Paging\CursorPaginator` uses the sort values of a row to
+find the next or previous page instead of using an offset. This avoids scanning
+past earlier pages on deep result sets. Inserts or deletions before the cursor
+do not shift the page boundary as they can with offset pagination.
+
+```php
+class ArticlesController extends AppController
+{
+    protected array $paginate = [
+        'className' => 'Cursor',
+        'order' => ['Articles.created' => 'desc'],
+        'limit' => 25,
+    ];
+}
+```
+
+The first request does not need a cursor. Subsequent requests pass the opaque
+token in the `cursor` query parameter. In templates, use
+[`PaginatorHelper::next()` and `prev()`](../views/helpers/paginator#cursor-pagination)
+to generate these links automatically. Changing the sort starts from the first
+page.
+
+The returned `Cake\Datasource\Paging\CursorPaginatedResultSet` implements
+`Cake\Datasource\Paging\CursorPaginatedInterface`. For API responses or custom
+navigation, use its `nextCursor()` and `prevCursor()` methods. Each returns a
+token, or `null` when there is no page in that direction:
+
+```php
+$articles = $this->paginate($this->Articles, ['className' => 'Cursor']);
+$nextCursor = $articles->nextCursor();
+$prevCursor = $articles->prevCursor();
+```
+
+Cursor pagination does not run a `COUNT()` query and does not provide page
+numbers or total counts. The `page` parameter is ignored and any offset on the
+query is removed.
+
+The following requirements apply:
+
+- The order must map plain field names to `asc` or `desc` directions. SQL
+  expressions are not supported.
+- All sort fields, including tiebreakers, must be selected in the results and
+  must not contain `NULL` values. Fields must belong to the paginated table or
+  be available through a matched association's `_matchingData`.
+- The combined sort fields must uniquely identify each row. By default,
+  `stableSort` is `true`, appending the primary key in ascending order. You can
+  configure [explicit tiebreakers](#stable-sorting), but cannot disable stable
+  sorting for cursor pagination.
+
+Cursors are signed using `Security::getSalt()`. Treat them as opaque tokens;
+do not build or modify them. Changing the salt invalidates existing cursors.
+Invalid cursors, including those generated for a different order, are ignored
+and pagination starts from the first page.
+
+::: info Added in version 5.5.0
+`CursorPaginator` and `CursorPaginatedInterface` were added.
+:::
+
 ## Paginating Multiple Queries
 
 You can paginate multiple models in a single controller action, using the
@@ -325,9 +385,73 @@ combined sorting keys in URLs:
 // These are equivalent
 ?sort=price&direction=desc
 ?sort=price-desc
+?sort=-price
 ```
 
 This provides a cleaner URL format for applications that prefer it.
+The `-field` prefix sorts descending and takes precedence over a separate
+`direction` parameter, including for a single sort key.
+
+### Sorting by Multiple Keys
+
+Pass a comma-separated list of sort keys to order by more than one key:
+
+```text
+?sort=-created,title
+?sort=created-desc,title-asc
+```
+
+Both requests sort by `created` descending, then `title` ascending. Keys are
+applied from left to right. When more than one key is supplied, the separate
+`direction` parameter is ignored. Each key supports the `-field` prefix and
+the combined `field-asc` or `field-desc` format. A key without an explicit
+direction uses its configured default direction, or ascending otherwise.
+Locked directions configured with `SortField` still apply.
+
+Each key is validated against `sortableFields` when configured, including
+aliases and keys that map to multiple fields. Without `sortableFields`, only
+schema fields of the paginated table are accepted. Invalid and duplicate keys
+are skipped. If none are valid, the default `order` is used. Default order
+fields are appended after the requested fields without adding duplicates.
+Array parameters such as `?sort[]=title` are ignored; use a string instead.
+
+By default, requests can sort by at most three valid, unique keys. Set
+`maxSortKeys` to change this limit:
+
+```php
+protected array $paginate = [
+    'sortableFields' => ['created', 'title', 'id'],
+    'maxSortKeys' => 2,
+];
+```
+
+With this configuration, `?sort=unknown,-created,created,title,id` sorts by
+`created` descending and `title` ascending. Invalid and duplicate keys do not
+use up the limit, and further valid keys are ignored once the limit is reached.
+A key mapped to several database fields counts as one key.
+
+Paginated results expose the following sorting parameters through
+`pagingParam()`:
+
+- `sort` and `direction` describe the first accepted key and its requested
+  direction. They remain strings for compatibility with single-key sorting.
+- `sorts` maps accepted keys to their applied directions. This can differ from
+  the requested direction when a key has a default or locked direction. It is
+  available for single-key sorts too, and is `null` when the default order is
+  used.
+- `sortQuery` contains the normalized request string for a multi-key sort,
+  such as `-created,title`. It is `null` for a single-key sort.
+- `completeSort` contains the database fields and directions applied to the
+  query, including the appended default order fields.
+
+Pagination links preserve the multi-key sort. Links created with
+`PaginatorHelper::sort()` replace it with a single key. See
+[Sorting with Multiple Keys](../views/helpers/paginator#sorting-with-multiple-keys).
+
+::: info Added in version 5.5.0
+Comma-separated sort keys, the `-field` prefix, `maxSortKeys`, and the `sorts`
+and `sortQuery` paging parameters were added.
+:::
 
 ### Simple Array Configuration
 
@@ -342,6 +466,62 @@ protected array $paginate = [
     ],
 ];
 ```
+
+## Stable Sorting
+
+When multiple rows have the same sort values, their order can vary between
+requests. With offset pagination, this can cause a row to appear on more than
+one page or be skipped. Use `stableSort` to append tiebreaker fields after the
+requested sort and the default `order`:
+
+```php
+$articles = $this->paginate($this->Articles, [
+    'order' => ['Articles.created' => 'desc'],
+    'stableSort' => true,
+]);
+// Orders by Articles.created DESC, Articles.id ASC.
+```
+
+`true` uses all fields of the table's primary key. You can also provide a
+single field name, a list of fields, or a map of fields to directions:
+
+```php
+// A single tiebreaker field, ascending.
+$settings = ['stableSort' => 'uuid'];
+
+// Multiple tiebreakers, ascending.
+$settings = ['stableSort' => ['created', 'id']];
+
+// Explicit directions, for example to match a composite index.
+$settings = ['stableSort' => ['created' => 'desc', 'id' => 'asc']];
+$articles = $this->paginate($this->Articles, $settings);
+```
+
+Fields without a direction use `asc`. Explicit directions accept `asc` or
+`desc`, case-insensitively. A field already present in the order is not added
+again, whether it is qualified with the table alias or not. Choose tiebreakers
+that make the combined order unique.
+
+`stableSort` defaults to `false` for `NumericPaginator` and `SimplePaginator`,
+so existing queries keep their ordering unless you enable it. Deterministic
+ordering resolves ties, but offset pagination can still shift when records are
+inserted, deleted, or their sort values change between requests.
+
+::: warning Indexes and grouped queries
+Appending tiebreakers changes the generated `ORDER BY`. An index covering only
+the original sort field may no longer avoid a database sort. Consider a
+composite index covering the sort fields and tiebreakers, with matching
+directions.
+
+Queries using `GROUP BY` or aggregates can fail under `ONLY_FULL_GROUP_BY` if
+the tiebreaker is not part of the grouping. Configure appropriate fields
+explicitly, or leave `stableSort` disabled for those queries when using numeric
+or simple pagination.
+:::
+
+::: info Added in version 5.5.0
+The `stableSort` option was added.
+:::
 
 ## Limit the Maximum Number of Rows per Page
 

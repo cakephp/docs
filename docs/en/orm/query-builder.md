@@ -165,7 +165,7 @@ You can also get a key-value list out of a query result:
 ```php
 $list = $articles->find('list')->all();
 foreach ($list as $id => $title) {
-    echo "$id : $title"
+    echo "$id : $title";
 }
 ```
 
@@ -346,7 +346,7 @@ Note that most of the functions accept an additional argument to specify the typ
 to bind to the arguments and/or the return type, for example:
 
 ```php
-$query->select(['minDate' => $query->func()->min('date', ['date']);
+$query->select(['minDate' => $query->func()->min('date', ['date'])]);
 ```
 
 For details, see the documentation for `Cake\Database\FunctionsBuilder`.
@@ -630,7 +630,7 @@ To build complex order clauses, use a Closure to build order expressions:
 
 ```php
 $query->orderByAsc(function (QueryExpression $exp, SelectQuery $query) {
-    return $exp->addCase(/* ... */);
+    return $exp->case()->when(/* ... */)->then(/* ... */);
 });
 ```
 
@@ -784,7 +784,7 @@ $published = $query->expr()
 # CASE published WHEN true THEN 'Y' ELSE 'N' END;
 ```
 
-The `addCase` function can also chain together multiple statements to create
+`when()` and `then()` can also be chained to create
 `if .. then .. [elseif .. then .. ] [ .. else ]` logic inside your SQL.
 
 If we wanted to classify cities into SMALL, MEDIUM, or LARGE based on population
@@ -793,15 +793,13 @@ size, we could do the following:
 ```php
 $query = $cities->find()
     ->where(function (QueryExpression $exp, SelectQuery $q) {
-        return $exp->addCase(
-            [
-                $q->expr()->lessThan('population', 100000),
-                $q->expr()->between('population', 100000, 999000),
-                $q->expr()->greaterThanOrEquals('population', 999001),
-            ],
-            ['SMALL',  'MEDIUM', 'LARGE'], # values matching conditions
-            ['string', 'string', 'string'], # type of each value
-        );
+        return $exp->case()
+            ->when($q->expr()->lt('population', 100000))
+            ->then('SMALL')
+            ->when($q->expr()->between('population', 100000, 999000))
+            ->then('MEDIUM')
+            ->when($q->expr()->gte('population', 999001))
+            ->then('LARGE');
     });
 # WHERE CASE
 #   WHEN population < 100000 THEN 'SMALL'
@@ -810,19 +808,15 @@ $query = $cities->find()
 #   END
 ```
 
-Any time there are fewer case conditions than values, `addCase` will
-automatically produce an `if .. then .. else` statement:
+Use `else()` to produce an `if .. then .. else` statement:
 
 ```php
 $query = $cities->find()
     ->where(function (QueryExpression $exp, SelectQuery $q) {
-        return $exp->addCase(
-            [
-                $q->expr()->equals('population', 0),
-            ],
-            ['DESERTED', 'INHABITED'], # values matching conditions
-            ['string', 'string'], # type of each value
-        );
+        return $exp->case()
+            ->when($q->expr()->eq('population', 0))
+            ->then('DESERTED')
+            ->else('INHABITED');
     });
 # WHERE CASE
 #   WHEN population = 0 THEN 'DESERTED' ELSE 'INHABITED' END
@@ -869,8 +863,8 @@ advantages:
 - **Read-only data** - Using `readonly` classes ensures data integrity and
   makes your intent clear.
 
-The `projectAs()` method allows you to specify a DTO class that results will
-be hydrated into:
+`Table::projectAs()` takes a DTO class and returns a result set of DTO
+instances. `Table::projectOne()` returns a single DTO or `null`:
 
 ```php
 // Define a DTO class
@@ -884,12 +878,37 @@ readonly class ArticleDto
     }
 }
 
-// Use projectAs() to hydrate results into DTOs
-$articles = $articlesTable->find()
-    ->select(['id', 'title', 'body'])
-    ->projectAs(ArticleDto::class)
-    ->toArray();
+// ResultSetInterface<array-key, ArticleDto>
+$articles = $articlesTable->projectAs(ArticleDto::class);
+
+// ArticleDto|null
+$article = $articlesTable->projectOne(
+    ArticleDto::class,
+    $articlesTable->find()->where(['Articles.id' => $id]),
+);
 ```
+
+Both methods take an optional query as the second argument, so you can select
+fields, add conditions, contain associations or stack finders before
+projecting. Without a query they start from `find()`. The query you pass is
+not modified, and `projectOne()` limits it to one row, like `first()`.
+
+```php
+$articles = $articlesTable->projectAs(
+    ArticleDto::class,
+    $articlesTable->find()->select(['id', 'title', 'body']),
+);
+```
+
+The query fetches array rows and the table maps them, so both methods are
+typed as the DTO class. If a row does not end up as an instance of the
+requested class, for example because a `createFromArray()` factory returns
+another type, both methods throw a `CakeException`.
+
+> [!NOTE]
+> Collection methods that take a property path, such as `extract()` or
+> `indexBy()`, read rows through array access. Pass a callback instead unless
+> your DTO class implements `ArrayAccess`.
 
 #### DTO Creation Methods
 
@@ -974,10 +993,10 @@ readonly class CommentDto
 }
 
 // Fetch articles with associations projected into DTOs
-$articles = $articlesTable->find()
-    ->contain(['Authors', 'Comments'])
-    ->projectAs(ArticleDto::class)
-    ->toArray();
+$articles = $articlesTable->projectAs(
+    ArticleDto::class,
+    $articlesTable->find()->contain(['Authors', 'Comments']),
+);
 ```
 
 #### Using DTOs for API Responses
@@ -1014,10 +1033,10 @@ readonly class ArticleApiResponse
 }
 
 // In your controller
-$articles = $this->Articles->find()
-    ->contain(['Authors'])
-    ->projectAs(ArticleApiResponse::class)
-    ->toArray();
+$articles = $this->Articles->projectAs(
+    ArticleApiResponse::class,
+    $this->Articles->find()->contain(['Authors']),
+)->toList();
 
 return $this->response->withType('application/json')
     ->withStringBody(json_encode(['articles' => $articles]));
@@ -1027,13 +1046,23 @@ This approach keeps your API response format decoupled from your database
 schema, making it easier to evolve your API without changing your data model.
 
 > [!NOTE]
-> DTO projection is applied as the final formatting step, after all other
-> formatters and behaviors have processed the results. This ensures
-> compatibility with existing behavior formatters while still providing the
-> benefits of DTOs.
+> DTO projection is applied as the final step, after all result formatters
+> and behaviors have processed the rows, so existing behavior formatters keep
+> working.
 
 ::: info Added in version 5.3.0
-The `projectAs()` method and `#[CollectionOf]` attribute were added.
+The `#[CollectionOf]` attribute and `SelectQuery::projectAs()` were added.
+:::
+
+::: info Added in version 5.5.0
+`Table::projectAs()` and `Table::projectOne()` were added.
+:::
+
+::: info Deprecated in version 5.5.0
+`SelectQuery::projectAs()`, `SelectQuery::getDtoClass()` and
+`SelectQuery::isDtoProjectionEnabled()` are deprecated. The query method
+returns DTOs while the query stays typed as entities. Use
+`Table::projectAs()` or `Table::projectOne()` instead.
 :::
 
 <a id="format-results"></a>
@@ -2603,7 +2632,7 @@ $query = $articles->find();
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->partition('Comments.article_id'),
@@ -2680,7 +2709,7 @@ $query->window('related_article', function ($window, $query) {
 $query->select([
     'Articles.id',
     'Articles.title',
-    'Articles.user_id'
+    'Articles.user_id',
     'oldest_comment' => $query->func()
         ->min('Comments.created')
         ->over('related_article'),

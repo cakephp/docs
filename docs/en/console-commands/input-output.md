@@ -493,7 +493,7 @@ Although coloring is pretty, there may be times when you want to turn it off,
 or force it on:
 
 ```php
-$io->outputAs(ConsoleOutput::RAW);
+$io->setOutputAs(ConsoleOutput::RAW);
 ```
 
 The above will put the output object into raw output mode. In raw output mode,
