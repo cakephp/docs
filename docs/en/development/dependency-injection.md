@@ -427,11 +427,13 @@ testing.
 
 ## Request to DTO Mapping
 
-CakePHP supports automatic mapping of request data to Data Transfer Objects (DTOs)
-using the `#[RequestToDto]` attribute. This provides a clean, type-safe way to
-handle form data in controller actions:
+The `#[RequestToDto]` attribute maps request data to a Data Transfer Object
+(DTO) before CakePHP calls your action. The DTO does not need to be registered
+in the service container. For a walkthrough covering validation, saving and
+JSON responses, see [Data Transfer Objects](data-transfer-objects).
 
 ```php
+use App\Dto\UserCreateDto;
 use Cake\Controller\Attribute\RequestToDto;
 
 class UsersController extends AppController
@@ -452,7 +454,9 @@ class UsersController extends AppController
 }
 ```
 
-Your DTO class must implement a static `createFromArray()` method:
+`#[RequestToDto]` looks for a public static `createFromArray()` method by
+name. Your DTO must define this method, but it does not need to implement
+a CakePHP interface.
 
 ```php
 namespace App\Dto;
@@ -477,11 +481,18 @@ class UserCreateDto
 }
 ```
 
+> [!WARNING]
+> If you also use this DTO with [`projectAs()`](../orm/query-builder#dto-creation-methods),
+> the ORM will call the same factory for each row. Any changes you make to
+> request values in the factory, such as trimming whitespace, will also
+> apply to query results.
+
 ### Configuring the Data Source
 
-By default, the attribute auto-detects the data source based on the request method
-(query params for GET, body data for POST/PUT/PATCH). You can explicitly configure
-the source using the `RequestToDtoSource` enum:
+By default, the attribute uses query parameters for GET and HEAD requests.
+For other methods, it uses body data if available and falls back to query
+parameters when the body data is empty. Choose a specific source using the
+`RequestToDtoSource` enum.
 
 ```php
 use Cake\Controller\Attribute\RequestToDto;
@@ -519,7 +530,7 @@ The available source options are:
 
 - `RequestToDtoSource::Auto` - Auto-detect based on request method (default)
 - `RequestToDtoSource::Query` - Use query string parameters
-- `RequestToDtoSource::Body` - Use POST/PUT body data
+- `RequestToDtoSource::Body` - Use only parsed request body data
 - `RequestToDtoSource::Request` - Merge query params and body data
 
 ::: info Added in version 5.4.0

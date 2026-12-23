@@ -340,6 +340,10 @@
           "text": "Configuration",
           "link": "/development/configuration"
         },
+        {
+          "text": "Data Transfer Objects (DTOs)",
+          "link": "/development/data-transfer-objects"
+        },
         { "text": "Debugging", "link": "/development/debugging" },
         {
           "text": "Dependency Injection",
