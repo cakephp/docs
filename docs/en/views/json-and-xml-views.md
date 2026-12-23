@@ -73,8 +73,8 @@ class ArticlesController extends AppController
 ```
 
 For JSON responses, you can control which fields appear in each article by
-[returning a DTO](../development/data-transfer-objects#putting-it-together-in-a-json-api)
-with just those public properties.
+[projecting results into DTOs](../development/data-transfer-objects#using-dtos-in-json-responses)
+with just the public properties you want to expose.
 
 You can also define `serialize` as an array of view variables to combine:
 

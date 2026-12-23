@@ -210,119 +210,95 @@ public function validationDefault(Validator $validator): Validator
 }
 ```
 
-### Passing a DTO to a Service
-
-If you want to reuse article creation in a console command, put the save logic
-in **src/Service/ArticleCreator.php**. The service accepts an `ArticleDto`,
-builds an entity and returns a fresh `ArticleDto` with the saved values.
+In `ArticlesController::add()`, use the same `ArticleDto` as in the preview.
+Pass the two fields to `patchEntity()` so the table can validate them before
+saving the article.
 
 ```php
-namespace App\Service;
-
 use App\Dto\ArticleDto;
-use App\Model\Table\ArticlesTable;
+use Cake\Controller\Attribute\Enum\RequestToDtoSource;
+use Cake\Controller\Attribute\RequestToDto;
+use Cake\Http\Response;
 
-class ArticleCreator
-{
-    public function __construct(private ArticlesTable $articles)
-    {
-    }
-
-    public function create(ArticleDto $input): ArticleDto
-    {
-        $article = $this->articles->newEntity([
+public function add(
+    #[RequestToDto(source: RequestToDtoSource::Body)] ArticleDto $input,
+): ?Response {
+    $article = $this->Articles->newEmptyEntity();
+    if ($this->request->is('post')) {
+        $article = $this->Articles->patchEntity($article, [
             'title' => $input->title,
             'body' => $input->body,
         ]);
-        $this->articles->saveOrFail($article);
 
-        return new ArticleDto($article->title, $article->body);
-    }
-}
-```
-
-`newEntity()` runs the [table validator](../orm/validation#validating-request-data)
-and records errors on the entity.
-Make sure `title` and `body` allow [mass assignment](../orm/entities#mass-assignment).
-If the [save](../orm/saving-data#saving-entities) fails, `saveOrFail()` throws
-a `PersistenceFailedException` that gives you access to the entity.
-
-## Putting It Together in a JSON API
-
-Here is the complete `add()` action in **src/Controller/ArticlesController.php**.
-It uses [JsonView](../views/json-and-xml-views#using-data-views-with-the-serialize-key)
-to return the saved title and body or the field errors.
-
-```php
-namespace App\Controller;
-
-use App\Dto\ArticleDto;
-use App\Service\ArticleCreator;
-use Cake\Controller\Attribute\Enum\RequestToDtoSource;
-use Cake\Controller\Attribute\RequestToDto;
-use Cake\ORM\Exception\PersistenceFailedException;
-use Cake\View\JsonView;
-
-class ArticlesController extends AppController
-{
-    public function add(
-        #[RequestToDto(source: RequestToDtoSource::Body)] ArticleDto $input,
-    ): void {
-        $this->request->allowMethod('post');
-        $this->viewBuilder()->setClassName(JsonView::class);
-        $creator = new ArticleCreator($this->Articles);
-
-        try {
-            $article = $creator->create($input);
-        } catch (PersistenceFailedException $exception) {
-            $errors = $exception->getEntity()->getErrors();
-            if (!$errors) {
-                throw $exception;
-            }
-
-            $this->setResponse($this->getResponse()->withStatus(422));
-            $this->set('errors', $errors);
-            $this->viewBuilder()->setOption('serialize', ['errors']);
-
-            return;
+        if ($this->Articles->save($article)) {
+            return $this->redirect(['action' => 'index']);
         }
-
-        $this->setResponse($this->getResponse()->withStatus(201));
-        $this->set('article', $article);
-        $this->viewBuilder()->setOption('serialize', ['article']);
     }
+
+    $this->set('article', $article);
+
+    return null;
 }
 ```
 
-With [Body Parser Middleware](../controllers/middleware#body-parser-middleware)
-enabled, send a POST request to the `add` action with
-`Content-Type: application/json` and the following body.
-
-```json
-{
-    "title": "Baking bread",
-    "body": "Mix the flour and water."
-}
-```
-
-On success, the response has status `201` and contains the public properties
-of `ArticleDto`. The ID assigned by the database stays on the entity.
-
-```json
-{
-    "article": {
-        "title": "Baking bread",
-        "body": "Mix the flour and water."
-    }
-}
-```
+On the first visit, the form receives an empty entity. On submission,
+`$input` carries the submitted values and `$article` holds the fields and
+any [validation errors](../orm/validation#validating-request-data).
+Make sure `title` and `body` allow [mass assignment](../orm/entities#mass-assignment).
 
 Try submitting a title containing only spaces. The factory trims it, the
-table validator rejects the empty title, and the action returns status `422`
-with the message `Enter a title.` under `errors.title`.
+table validator rejects the empty title, and the form can display
+`Enter a title.` When the [save](../orm/saving-data#saving-entities)
+succeeds, the browser redirects to the article list.
 
-To build a response directly from a query and include computed fields such
-as a URL slug, see
+## Using DTOs in JSON Responses
+
+Suppose you want the article list to return just the title and body of each
+article. You already have a class with those two fields. Use `projectAs()`
+to create an `ArticleDto` for each row and let `JsonView` serialize the list.
+
+```php
+use App\Dto\ArticleDto;
+use Cake\View\JsonView;
+
+public function viewClasses(): array
+{
+    return [JsonView::class];
+}
+
+public function index(): void
+{
+    $articles = $this->Articles->find()
+        ->select(['title', 'body'])
+        ->projectAs(ArticleDto::class)
+        ->all();
+
+    $this->set(compact('articles'));
+    $this->viewBuilder()->setOption('serialize', ['articles']);
+}
+```
+
+Request the `index` action with `Accept: application/json` to
+[select JsonView](../views/json-and-xml-views#defining-view-classes-to-negotiate-with).
+With one article in the database, the response looks like this.
+
+```json
+{
+    "articles": [
+        {
+            "title": "Baking bread",
+            "body": "Mix the flour and water."
+        }
+    ]
+}
+```
+
+The [`serialize` option](../views/json-and-xml-views#using-data-views-with-the-serialize-key)
+chooses the view variables to include. Passing `['articles']` keeps the
+`articles` key in the response. The public properties of `ArticleDto`
+determine which fields appear inside each item.
+
+For an example that adds computed fields such as a URL slug, see
 [Using DTOs for API Responses](../orm/query-builder#using-dtos-for-api-responses).
 
 ## When to Use Multiple DTOs
@@ -331,9 +307,9 @@ One `ArticleDto` works for the saved draft and the form because both use
 the same fields and mapping rules. CakePHP lets you choose how many DTOs
 you need for a given entity.
 
-Suppose you add a list of articles. Each link needs an ID and a title.
-The list can skip fetching the body, and adding an ID to `ArticleDto`
-would change the JSON response above. Give the list its own class in
+Now suppose you need a sidebar with links to recent articles. Each link
+needs an ID and a title. You can skip fetching the body and keep the JSON
+response above unchanged by giving the sidebar its own class in
 **src/Dto/ArticleSummaryDto.php**.
 
 ```php
@@ -349,7 +325,7 @@ readonly class ArticleSummaryDto
 }
 ```
 
-In the list query, select only the fields the summary needs.
+In the sidebar query, select only the fields the summary needs.
 
 ```php
 use App\Dto\ArticleSummaryDto;
@@ -368,7 +344,7 @@ the stored values directly.
 
 ## Including Associated Data
 
-Suppose the article list should also display each author's name. You can
+Suppose the sidebar should also display each author's name. You can
 extend the summary without changing what writers submit. Create
 **src/Dto/AuthorDto.php**.
 
@@ -420,3 +396,26 @@ foreach ($summaries as $summary) {
 For collections such as an article's comments, see
 [Nested Association DTOs](../orm/query-builder#nested-association-dtos)
 for an example using `#[CollectionOf]`.
+
+## Passing a DTO to a Service
+
+If a controller and a console command both export articles as plain text,
+you can share that logic in a service. The service only needs the title
+and body, so it can accept the same `ArticleDto` from either caller.
+
+```php
+namespace App\Service;
+
+use App\Dto\ArticleDto;
+
+class ArticleExporter
+{
+    public function asText(ArticleDto $article): string
+    {
+        return $article->title . "\n\n" . $article->body;
+    }
+}
+```
+
+You can call `$exporter->asText($article)` with a saved draft or an unsaved
+preview. The service needs no access to the request or the database.
