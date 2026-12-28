@@ -115,6 +115,12 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
   query results into DTOs and are typed as the DTO class. See
   [Projecting Results Into DTOs](../orm/query-builder#dto-projection).
 
+### Lock
+
+- `Cake\Lock\Engine\DatabaseLockEngine` was added. It lets applications
+  coordinate work across servers using named locks on a shared database.
+  See [DatabaseLockEngine Options](../core-libraries/locking#databaselockengine-options).
+
 ### Pagination
 
 - `NumericPaginator` and `SimplePaginator` support an opt-in `stableSort`

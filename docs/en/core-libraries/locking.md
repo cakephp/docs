@@ -7,7 +7,7 @@ requests, CLI commands, queue workers, or background jobs. Use locks when you
 need to ensure that only one process performs a critical section at a time.
 
 CakePHP provides the `Cake\Lock\Lock` facade together with pluggable lock
-engines for Redis, Memcached, local files, and no-op/testing usage.
+engines for Redis, Memcached, databases, local files, and no-op/testing usage.
 
 ## Configuring Lock Engines
 
@@ -152,6 +152,7 @@ CakePHP ships with the following lock engines:
 
 - `Redis` Recommended for distributed systems and multi-node deployments
 - `Memcached` Suitable when Memcached is already part of your infrastructure
+- `Database` Useful when several application servers share a database
 - `File` Useful for single-server deployments using local filesystem locks
 - `Null` Useful for tests, local development, and intentional no-op behavior
 
@@ -175,6 +176,44 @@ All lock engines support these common options:
 
 - `servers` Array of Memcached servers
 - `persistent` Persistent connection identifier
+
+### DatabaseLockEngine Options
+
+The `DatabaseLockEngine` uses named (advisory) locks on your database server.
+For example, a scheduled job and a manual import can use the same lock name
+to prevent overlapping imports. The lock only coordinates callers that request
+that name. It does not lock any tables or rows.
+
+```php
+use Cake\Lock\Lock;
+
+Lock::setConfig('imports', [
+    'className' => 'Database',
+    'connection' => 'default',
+]);
+
+Lock::synchronized('products', function () {
+    $this->Products->import();
+}, config: 'imports');
+```
+
+The `connection` option accepts a configured connection name (default
+`'default'`) or a `Cake\Database\Connection` instance. The engine supports
+MySQL 5.7.5+, MariaDB 10.0.2+, PostgreSQL and SQL Server. For SQLite, use
+the `File` engine on a single host.
+
+The database session owns the lock. Committing or rolling back a transaction
+does not release it. The database ignores `ttl`, and `refresh()` only checks
+whether the session still holds the lock. `forceRelease()` can only release
+locks held by the current session.
+
+Use a non-persistent, unpooled connection and release locks explicitly or
+with `synchronized()`. A persistent or pooled session can retain locks after
+a request ends. If the session ends, all its locks are lost, even if CakePHP
+reconnects automatically.
+
+::: Added in 5.5.0
+:::
 
 ### FileLockEngine Options
 
