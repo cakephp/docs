@@ -543,3 +543,7 @@ still uses other Diactoros classes or functions, declare
   FormHelper content arguments accept these values without disabling escaping.
   See [Rendering Trusted HTML](../views#rendering-trusted-html) for usage and
   escaping rules.
+- `TreeHelper` renders hierarchical data as nested HTML markup from MPTT rows,
+  `find('threaded')` results, or flat rows with a level field. It supports
+  marking the active path, hiding unrelated branches, splitting long lists, and
+  adding item attributes. See [Tree](../views/helpers/tree).
