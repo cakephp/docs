@@ -693,6 +693,52 @@ In the first test case, we confirm the question, and records are updated. In the
 second test we don't confirm and records are not updated, and we can check that
 our error message was written to `stderr`.
 
+### Testing File Creation
+
+Call `mockCreateFile()` before `exec()` to record calls to
+`ConsoleIo::createFile()` without writing to disk. For example, if your
+`generate` command creates a report, you can check its path and contents:
+
+```php
+$this->mockCreateFile();
+$this->exec('generate');
+
+$this->assertExitSuccess();
+$this->assertSame([
+    ['path' => 'report.txt', 'contents' => 'No errors'],
+], $this->getCreatedFiles());
+```
+
+`getCreatedFiles()` returns the files from the most recent `exec()` call in
+the order they were created. The stub always returns `true` from `createFile()`.
+It skips the check for existing files, so it never prompts for confirmation
+to overwrite a file.
+
+To test how your command handles a failed write, use `mockConsoleIo()` to
+supply a custom `ConsoleIo`. Pass the output, error output and input stubs
+to the constructor so output assertions and interactive input keep working:
+
+```php
+$this->mockConsoleIo(function ($out, $err, $in) {
+    $io = $this->getMockBuilder(\Cake\Console\ConsoleIo::class)
+        ->setConstructorArgs([$out, $err, $in])
+        ->onlyMethods(['createFile'])
+        ->getMock();
+    $io->method('createFile')->willReturn(false);
+
+    return $io;
+});
+$this->exec('generate');
+$this->assertExitError();
+```
+
+`mockConsoleIo()` replaces any earlier `mockCreateFile()` or `mockConsoleIo()`
+setup for the rest of the test. To keep recording files, return an instance
+of `Cake\Console\TestSuite\StubConsoleIo` from the closure.
+
+::: Added in 5.5.0
+:::
+
 ### Assertion methods
 
 The `Cake\Console\TestSuite\ConsoleIntegrationTestTrait` trait provides a number of

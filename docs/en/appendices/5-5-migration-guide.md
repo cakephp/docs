@@ -144,6 +144,10 @@ bin/cake upgrade rector --rules cakephp55 <path/to/app/src>
 
 ### TestSuite
 
+- `ConsoleIntegrationTestTrait` now provides `mockCreateFile()` and
+  `getCreatedFiles()` to test file creation without writing to disk. Use
+  `mockConsoleIo()` to supply a custom `ConsoleIo`.
+  See [Testing File Creation](../console-commands/commands#testing-file-creation).
 - `Cake\TestSuite\Fixture\DeleteStrategy` was added. This fixture strategy
   cleans fixtures with `DELETE` instead of `TRUNCATE` which can be more
   performant on MySQL, with the trade off of auto increment values not being
