@@ -681,6 +681,35 @@ instance, often referred to as a singleton, you can mark a service as 'shared':
 $container->addShared(BillingService::class);
 ```
 
+### Scoped Services
+
+The default container implements `Cake\Container\ScopedContainerInterface`.
+Use `addScoped()` to resolve the same object throughout a request or job and
+create a fresh one in the next scope. Supply a class name or factory so the
+container can create new instances.
+
+```php
+use Cake\Container\ContainerInterface;
+use Cake\Container\ScopedContainerInterface;
+
+public function services(ContainerInterface $container): void
+{
+    if ($container instanceof ScopedContainerInterface) {
+        $container->addScoped(CurrentUser::class);
+    }
+}
+```
+
+[HTTP workers](../deployment#sequential-http-workers) call `resetScope()`
+automatically. In a queue worker, call it in a `finally` block after each
+job. Resetting releases scoped and cached autowired instances. A resolved
+shared service that implements `Cake\Container\ResetInterface` receives
+a call to `reset(): void` so it can clear its own state.
+
+A shared service that stores a scoped object can keep it alive across
+requests. Give the consuming service the same scope or pass request-specific
+data into its methods instead.
+
 ### Using ORM Tables as Services
 
 If you want to have ORM Tables injected as a dependency to a service, you can

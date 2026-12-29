@@ -143,3 +143,78 @@ are:
     or another tool.
 3. Clear model schema cache with `bin/cake schema_cache clear`. The [Schema Cache Tool](console-commands/schema-cache)
     has more information on this command.
+
+## Sequential HTTP workers
+
+CakePHP 6 provides an experimental `Cake\Runtime\HttpWorker` for runtimes that
+serve one request at a time in each worker. Existing PHP-FPM applications can
+keep their current front controller.
+
+The worker bootstraps the application and its plugins once. Each call to
+`serve()` builds middleware, runs the request, closes the session and sends
+the response. After a successful send it dispatches `Server.terminate`.
+Cleanup also runs when middleware or the response sender throws.
+
+### FrankenPHP
+
+In a dedicated deployment, use this as the worker front controller in
+`webroot/index.php` and configure [FrankenPHP worker mode](https://frankenphp.dev/docs/worker/)
+to run that file. Set `App.fullBaseUrl` explicitly before starting the worker.
+
+```php
+<?php
+declare(strict_types=1);
+
+use App\Application;
+use Cake\Runtime\HttpWorker;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ignore_user_abort(true);
+$worker = new HttpWorker(new Application(dirname(__DIR__) . '/config'));
+$handle = $worker->serve(...);
+while (frankenphp_handle_request($handle)) {
+    gc_collect_cycles();
+}
+```
+
+With no arguments, `serve()` reads the current request from globals and
+emits the response through PHP. Restart workers when deploying code or
+changing bootstrap configuration.
+
+### RoadRunner and Swoole
+
+A runtime that provides PSR-7 requests can supply a response callback.
+For example, given a RoadRunner PSR-7 worker named `$http`, use the following
+loop after loading the autoloader and creating the CakePHP worker.
+
+```php
+while ($request = $http->waitRequest()) {
+    $worker->serve($request, $http->respond(...));
+}
+```
+
+For Swoole, use an adapter that converts incoming requests to PSR-7 and writes
+the PSR-7 response to the native response object. Disable overlapping requests
+within each worker. Concurrent coroutines can access the same global state.
+
+CLI runtimes need a session adapter for persistent browser sessions. For
+stateless endpoints the default CLI session lasts for one request. To provide
+a custom session, pass `ServerRequestFactory::fromPsr7($request, $session)`
+from `Cake\Http` to `serve()`. The adapter must also handle session cookies.
+If you send a response outside `serve()` and `Server::emit()`, call
+`Server::terminate($request, $response)` on your server instance after sending.
+
+### Reviewing application state
+
+- Move request-dependent bootstrap code into middleware. Bootstrap runs
+  before the first HTTP request is available.
+- Register [scoped services](development/dependency-injection#scoped-services)
+  for user, tenant and request data. Review plugins and shared objects for
+  references to previous requests.
+- The worker restores routing, configuration values and locale, and rolls
+  back open CakePHP database transactions. Objects stored in configuration,
+  custom registries, external connections and application statics may still
+  hold mutable state. Test with consecutive requests from different users.
+- Let the runtime replace the process after an unhandled error. A failed
+  cleanup can leave the worker unable to serve another request.
