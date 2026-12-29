@@ -287,6 +287,10 @@
               "link": "/views/helpers/time"
             },
             {
+              "text": "Tree",
+              "link": "/views/helpers/tree"
+            },
+            {
               "text": "URL",
               "link": "/views/helpers/url"
             }

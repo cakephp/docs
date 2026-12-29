@@ -24,6 +24,7 @@ helpers included in CakePHP, check out the chapter for each helper:
 - [Paginator](../views/helpers/paginator)
 - [Text](../views/helpers/text)
 - [Time](../views/helpers/time)
+- [Tree](../views/helpers/tree)
 - [Url](../views/helpers/url)
 
 ## Configuring Helpers

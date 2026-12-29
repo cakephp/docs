@@ -189,6 +189,10 @@ $query = $categories->find('treeList',
 );
 ```
 
+To render hierarchical data as nested HTML lists instead of a list of formatted
+strings, use the [TreeHelper](../../views/helpers/tree). It works with both
+`find('threaded')` results and flat MPTT rows.
+
 ### Finding a path or branch in the tree
 
 One very common task is to find the tree path from a particular node to the root
