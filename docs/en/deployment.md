@@ -194,6 +194,13 @@ while ($request = $http->waitRequest()) {
 }
 ```
 
+`HttpWorker::serve()` converts incoming PSR-7 requests automatically.
+It uses the configured application base path and honors method overrides.
+The converted request reads headers from the PSR-7 message, so headers
+removed by earlier middleware stay removed. If you use `Server::run()`
+directly, call `ServerRequestFactory::fromPsr7()` first when your middleware
+needs a CakePHP request.
+
 For Swoole, use an adapter that converts incoming requests to PSR-7 and writes
 the PSR-7 response to the native response object. Disable overlapping requests
 within each worker. Concurrent coroutines can access the same global state.
@@ -212,8 +219,13 @@ If you send a response outside `serve()` and `Server::emit()`, call
 - Register [scoped services](development/dependency-injection#scoped-services)
   for user, tenant and request data. Review plugins and shared objects for
   references to previous requests.
-- The worker restores routing, configuration values and locale, and rolls
-  back open CakePHP database transactions. Objects stored in configuration,
+- Use the CakePHP event manager. The worker resolves listeners declared in
+  application and plugin `eventListeners()` methods for each request. Register
+  stateful listeners as scoped services. Event tracking uses a separate list
+  for each request, so inspect it before the request finishes.
+- The worker restores routing, configuration values, locale and database
+  connection aliases. It rolls back open CakePHP database transactions.
+  Objects stored in configuration,
   custom registries, external connections and application statics may still
   hold mutable state. Test with consecutive requests from different users.
 - Let the runtime replace the process after an unhandled error. A failed

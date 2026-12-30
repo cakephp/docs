@@ -702,9 +702,10 @@ public function services(ContainerInterface $container): void
 
 [HTTP workers](../deployment#sequential-http-workers) call `resetScope()`
 automatically. In a queue worker, call it in a `finally` block after each
-job. Resetting releases scoped and cached autowired instances. A resolved
-shared service that implements `Cake\Container\ResetInterface` receives
-a call to `reset(): void` so it can clear its own state.
+job. The container first calls `reset(): void` on resolved shared services
+that implement `Cake\Container\ResetInterface`. This lets a logger flush
+the current job's scoped buffer. The container then releases scoped and
+cached autowired instances, including any resolved during cleanup.
 
 A shared service that stores a scoped object can keep it alive across
 requests. Give the consuming service the same scope or pass request-specific
