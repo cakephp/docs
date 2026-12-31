@@ -26,6 +26,7 @@
 
 - [Caching](core-libraries/caching)
 - [Console Commands](console-commands)
+- [Data Transfer Objects (DTOs)](development/data-transfer-objects)
 - [Debugging](development/debugging)
 - [Deployment](deployment)
 - [Mailer](core-libraries/email)

@@ -12,9 +12,10 @@ objects, entities represent individual rows or domain objects in your
 application. Entities contain methods to manipulate and
 access the data they contain. Fields can also be accessed as properties on the object.
 
-Entities are created for you each time you iterate the query instance returned
-by `find()` of a table object or when you call `all()` or `first()` method
-of the query instance.
+By default, CakePHP creates entities when you iterate a query returned by
+`find()` or call `all()` or `first()`. If you only need a few typed fields
+for display, you can also
+[project results into DTOs](../development/data-transfer-objects#projecting-query-results).
 
 ## Creating Entity Classes
 

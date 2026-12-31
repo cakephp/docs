@@ -173,6 +173,10 @@ If you want to access all the data parameters you can use
 $data = $this->request->getParsedBody();
 ```
 
+Since CakePHP 5.4, you can also
+[map request data to a DTO](../development/data-transfer-objects#mapping-request-data)
+to receive body fields or query parameters as a typed controller argument.
+
 <a id="request-file-uploads"></a>
 
 ### File Uploads

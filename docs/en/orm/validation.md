@@ -31,6 +31,10 @@ if ($article->getErrors()) {
 }
 ```
 
+If you receive a Data Transfer Object (DTO) in your controller, pass the
+fields you want to validate to `newEntity()` as an array. See
+[Validating and Saving the Article](../development/data-transfer-objects#validating-and-saving-the-article).
+
 When building an entity with validation enabled the following occurs:
 
 1. The validator object is created.

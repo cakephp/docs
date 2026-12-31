@@ -118,6 +118,10 @@ response for the browser/user making the request. CakePHP uses conventions to
 automate this process and remove some boilerplate code you would otherwise need
 to write.
 
+If an action needs several related form fields, you can receive them as
+a single typed argument by
+[mapping request data to a DTO](development/data-transfer-objects#mapping-request-data).
+
 By convention, CakePHP renders a view with an inflected version of the action
 name. Returning to our online bakery example, our RecipesController might contain the
 `view()`, `share()`, and `search()` actions. The controller would be found
