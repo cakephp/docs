@@ -34,15 +34,16 @@ echo $this->Time->format(
     false,
     $user->time_zone,
 );
-// Will display 'Saturday, August 22, 2011 at 11:53:00 PM GMT'
-// for a user in GMT+0. While displaying,
-// 'Saturday, August 22, 2011 at 03:53 PM GMT-8:00'
-// for a user in GMT-8
 ```
 
+For example, suppose `$post->created` is `2011-08-22 23:53:00` UTC. With the
+`en_US` locale, a user in `UTC` sees Monday, August 22, 2011 at 11:53:00 PM.
+A user in `America/Vancouver` sees the same post at 4:53:00 PM that day,
+when daylight saving time is in effect. The exact wording depends on the
+locale and ICU version.
+
 Most of TimeHelper's features are intended as backwards compatible interfaces
-for applications that are upgrading from older versions of CakePHP. Because the
-ORM returns `Cake\I18n\Time` instances for every `timestamp`
-and `datetime` column, you can use the methods there to do most tasks.
-For example, to read about the accepted formatting strings take a look at the
-[Cake\I18n\Time::i18nFormat()](https://api.cakephp.org/5.x/class-Cake.I18n.Time.html#i18nFormat()) method.
+for applications that are upgrading from older versions of CakePHP.
+By default, the ORM returns `Cake\I18n\DateTime` instances for `timestamp`
+and `datetime` columns. You can also format `$post->created` directly using
+[Cake\I18n\DateTime::i18nFormat()](https://api.cakephp.org/5.x/class-Cake.I18n.DateTime.html#i18nFormat()).
