@@ -705,7 +705,14 @@ automatically. In a queue worker, call it in a `finally` block after each
 job. The container first calls `reset(): void` on resolved shared services
 that implement `Cake\Container\ResetInterface`. This lets a logger flush
 the current job's scoped buffer. The container then releases scoped and
-cached autowired instances, including any resolved during cleanup.
+cached autowired instances, including any resolved during cleanup. If a
+reset throws, the container attempts the remaining resets before rethrowing
+the first exception.
+
+Use `$restore = $container->preserveDefinitions('service')` to capture a
+registration before temporarily replacing it. Call `$restore()` in a
+`finally` block to restore the previous definition or remove a temporary
+one. The HTTP worker does this for the request and component registry.
 
 A shared service that stores a scoped object can keep it alive across
 requests. Give the consuming service the same scope or pass request-specific

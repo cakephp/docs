@@ -219,14 +219,19 @@ If you send a response outside `serve()` and `Server::emit()`, call
 - Register [scoped services](development/dependency-injection#scoped-services)
   for user, tenant and request data. Review plugins and shared objects for
   references to previous requests.
-- Use the CakePHP event manager. The worker resolves listeners declared in
-  application and plugin `eventListeners()` methods for each request. Register
-  stateful listeners as scoped services. Event tracking uses a separate list
-  for each request, so inspect it before the request finishes.
+- Use the CakePHP event manager. Application and plugin `eventListeners()`
+  run in their usual registration order during bootstrap. The worker resolves
+  their handlers again on first use in each request. Keep event names and
+  priorities stable and register stateful listeners as scoped services.
+  Inspect tracked events before the request finishes.
+- Configure tables with `TableLocator::setConfig()` and load them inside
+  the request. The worker rejects preloaded tables, locators that do not
+  extend `TableLocator`, and requests starting inside an open CakePHP
+  transaction. This prevents sharing mutable tables across requests or
+  rolling back transactions owned by the caller.
 - The worker restores routing, configuration values, locale and database
   connection aliases. It rolls back open CakePHP database transactions.
-  Objects stored in configuration,
-  custom registries, external connections and application statics may still
-  hold mutable state. Test with consecutive requests from different users.
+  Objects stored in configuration, custom registries, external connections
+  and application statics may still hold mutable state. Test with consecutive requests from different users.
 - Let the runtime replace the process after an unhandled error. A failed
   cleanup can leave the worker unable to serve another request.
