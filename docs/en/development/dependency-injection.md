@@ -686,7 +686,8 @@ $container->addShared(BillingService::class);
 The default container implements `Cake\Container\ScopedContainerInterface`.
 Use `addScoped()` to resolve the same object throughout a request or job and
 create a fresh one in the next scope. Supply a class name or factory so the
-container can create new instances.
+container can create new instances. Passing an existing object throws a
+`ContainerException`.
 
 ```php
 use Cake\Container\ContainerInterface;
