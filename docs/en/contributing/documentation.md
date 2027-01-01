@@ -448,12 +448,18 @@ Before submitting a pull request, you should validate your documentation changes
 
 You can use `npx` to run the tools without installing them globally, or install them for faster repeated use:
 
+The spell-check and markdown-lint configs are shared with the other CakePHP documentation repositories. Fetch them once, into the same `.docs-tools` folder CI uses:
+
+```bash
+git clone --depth 1 --branch 5.x https://github.com/cakephp/.github.git .docs-tools
+```
+
 ::: code-group
 
 ```bash [Using npx (Recommended)]
 # No installation needed - npx downloads and runs the tools
-npx cspell --config .github/cspell.json "docs/en/**/*.md"
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/en/**/*.md"
+npx cspell --config .docs-tools/docs-validation/cspell.json "docs/en/**/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/en/**/*.md"
 ```
 
 ```bash [Global Installation]
@@ -461,8 +467,8 @@ npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/en/**/*.md
 npm install -g cspell markdownlint-cli2
 
 # Then run without npx
-cspell --config .github/cspell.json "docs/en/**/*.md"
-markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/en/**/*.md"
+cspell --config .docs-tools/docs-validation/cspell.json "docs/en/**/*.md"
+markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/en/**/*.md"
 ```
 
 :::
@@ -475,23 +481,23 @@ We use [cspell](https://cspell.org/) to check spelling in documentation. To chec
 
 ```bash [Single File]
 # Check a single file
-npx cspell --config .github/cspell.json docs/en/your-file.md
+npx cspell --config .docs-tools/docs-validation/cspell.json docs/en/your-file.md
 ```
 
 ```bash [Directory]
 # Check all files in a directory
-npx cspell --config .github/cspell.json "docs/en/controllers/*.md"
+npx cspell --config .docs-tools/docs-validation/cspell.json "docs/en/controllers/*.md"
 ```
 
 ```bash [All Files]
 # Check all documentation recursively
-npx cspell --config .github/cspell.json "docs/**/*.md"
+npx cspell --config .docs-tools/docs-validation/cspell.json "docs/**/*.md"
 ```
 
 :::
 
 ::: tip Adding Technical Terms
-If cspell flags legitimate technical terms (class names, CakePHP-specific terms), add them to the `words` array in [.github/cspell.json](https://github.com/cakephp/docs/blob/5.x/.github/cspell.json).
+If cspell flags legitimate technical terms (class names, CakePHP-specific terms), add them to the `words` array in [the shared cspell config](https://github.com/cakephp/.github/blob/5.x/docs-validation/cspell.json). That config is shared by all CakePHP documentation repositories.
 :::
 
 ### Running Markdown Lint
@@ -504,22 +510,22 @@ consistent markdown formatting:
 
 ```bash [Single File]
 # Check a single file
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc docs/en/your-file.md
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc docs/en/your-file.md
 ```
 
 ```bash [Directory]
 # Check all files in a directory
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/en/controllers/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/en/controllers/*.md"
 ```
 
 ```bash [All Docs]
 # Check all English documentation
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/en/**/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/en/**/*.md"
 ```
 
 ```bash [Auto-fix]
 # Automatically fix formatting issues
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc --fix "docs/en/**/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc --fix "docs/en/**/*.md"
 ```
 
 :::
@@ -536,22 +542,22 @@ We use a custom link checker to validate internal markdown links in the document
 
 ```bash [Single File]
 # Check a single file
-node .github/check-links.cjs docs/en/your-file.md
+node .docs-tools/docs-validation/check-links.cjs docs/en/your-file.md
 ```
 
 ```bash [Directory]
 # Check all files in a directory
-node .github/check-links.cjs "docs/en/controllers/*.md"
+node .docs-tools/docs-validation/check-links.cjs "docs/en/controllers/*.md"
 ```
 
 ```bash [All Docs]
 # Check all documentation recursively
-node .github/check-links.cjs "docs/**/*.md"
+node .docs-tools/docs-validation/check-links.cjs "docs/**/*.md"
 ```
 
 ```bash [With Baseline]
 # Check while ignoring known issues in baseline
-node .github/check-links.cjs --baseline .github/linkchecker-baseline.json "docs/**/*.md"
+node .docs-tools/docs-validation/check-links.cjs --baseline .github/linkchecker-baseline.json "docs/**/*.md"
 ```
 
 :::
@@ -585,25 +591,25 @@ When you submit a pull request, our CI pipeline automatically runs:
 
 ```bash [Quick Check]
 # Validate markdown and spelling
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/**/*.md"
-npx cspell --config .github/cspell.json "docs/**/*.md"
-node .github/check-links.cjs "docs/**/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/**/*.md"
+npx cspell --config .docs-tools/docs-validation/cspell.json "docs/**/*.md"
+node .docs-tools/docs-validation/check-links.cjs "docs/**/*.md"
 ```
 
 ```bash [Full Validation]
 # Run all CI checks locally
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc "docs/**/*.md"
-npx cspell --config .github/cspell.json "docs/**/*.md"
-node .github/check-links.cjs "docs/**/*.md"
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc "docs/**/*.md"
+npx cspell --config .docs-tools/docs-validation/cspell.json "docs/**/*.md"
+node .docs-tools/docs-validation/check-links.cjs "docs/**/*.md"
 node --check config.js
 jq empty .vitepress/toc_en.json
 ```
 
 ```bash [Single File]
 # Check your current file before committing
-npx markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc docs/en/your-file.md
-npx cspell --config .github/cspell.json docs/en/your-file.md
-node .github/check-links.cjs docs/en/your-file.md
+npx markdownlint-cli2 --config .docs-tools/docs-validation/.markdownlint-cli2.jsonc docs/en/your-file.md
+npx cspell --config .docs-tools/docs-validation/cspell.json docs/en/your-file.md
+node .docs-tools/docs-validation/check-links.cjs docs/en/your-file.md
 ```
 
 :::

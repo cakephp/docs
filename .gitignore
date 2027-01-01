@@ -28,3 +28,7 @@ docs/public/logo.svg
 Icon?
 ehthumbs.db
 Thumbs.db
+
+# Shared validation configs fetched for local checks #
+######################################################
+.docs-tools/
